@@ -17,6 +17,7 @@ export class BleetDropdownCustomAttribute {
     private button?: HTMLButtonElement;
     private buttonText?: HTMLElement;
     private optionTemplate?: HTMLTemplateElement;
+    private countTemplate: HTMLTemplateElement | null = null;
     private groupTemplate?: HTMLTemplateElement;
     private tagTemplate?: HTMLTemplateElement;
     private tagsContainer?: HTMLElement;
@@ -52,6 +53,7 @@ export class BleetDropdownCustomAttribute {
         this.itemsContainer = this.element.querySelector('[data-dropdown=items-container]') as HTMLElement;
         this.searchInput = this.element.querySelector('[data-dropdown=search]') as HTMLInputElement;
         this.emptyMessage = this.element.querySelector('[data-dropdown=empty]') as HTMLElement;
+        this.countTemplate = this.element.querySelector('template[data-dropdown=count]');
         this.isMultiple = this.select?.multiple || false;
         this.withTags = this.tagTemplate !== null;
     }
@@ -85,7 +87,8 @@ export class BleetDropdownCustomAttribute {
                 this.preparePanel();
             }
         });
-        this.selectObserver.observe(this.select, { childList: true });
+        // subtree: options added inside an <optgroup> rebuild the panel too
+        this.selectObserver.observe(this.select, { childList: true, subtree: true });
 
         this.button.ariaHasPopup = 'listbox';
         this.button.setAttribute('aria-controls', this.itemsPlace.id);
@@ -94,6 +97,7 @@ export class BleetDropdownCustomAttribute {
         this.button?.addEventListener('click', this.onClickToggleMenu);
         this.itemsPlace?.addEventListener('click', this.onClickToggleItem);
         this.searchInput?.addEventListener('input', this.onSearchInput);
+        this.select.addEventListener('change', this.onSelectChange);
 
         if (this.withTags) {
             this.tagsContainer?.addEventListener('click', this.onClickRemoveTag);
@@ -108,6 +112,7 @@ export class BleetDropdownCustomAttribute {
         this.button?.removeEventListener('click', this.onClickToggleMenu);
         this.itemsPlace?.removeEventListener('click', this.onClickToggleItem);
         this.searchInput?.removeEventListener('input', this.onSearchInput);
+        this.select?.removeEventListener('change', this.onSelectChange);
         if (this.withTags) {
             this.tagsContainer?.removeEventListener('click', this.onClickRemoveTag);
         }
@@ -115,11 +120,21 @@ export class BleetDropdownCustomAttribute {
 
     private onClickToggleMenu = (event: MouseEvent) => {
         this.logger.trace('onClick', event);
-        if ((event.target as HTMLElement).closest('[data-dropdown=tag-remove]')) {
-            return;
+        let result: Promise<unknown> | undefined;
+        if ((event.target as HTMLElement).closest('[data-dropdown=tag-remove]') === null) {
+            event.preventDefault();
+            if (this.select?.disabled !== true) {
+                result = this.toggleMenu();
+            }
         }
-        event.preventDefault();
-        return this.toggleMenu();
+        return result;
+    }
+
+    /**
+     * A value set on the native select by the page (programmatic change followed by a change event) is shown too.
+     */
+    private onSelectChange = () => {
+        this.swapItemClasses();
     }
 
     private onClickRemoveTag = (event: MouseEvent) => {
@@ -294,7 +309,10 @@ export class BleetDropdownCustomAttribute {
         } else if (selectedOptions.length === 1) {
             (this.buttonText as HTMLElement).innerHTML = selectedOptions[0].innerHTML;
         } else {
-            (this.buttonText as HTMLElement).textContent = `${selectedOptions.length} selected`;
+            // text given by the application in template[data-dropdown=count] ({count}), the number alone without it
+            const count = String(selectedOptions.length);
+            const text = this.countTemplate !== null ? (this.countTemplate.content.textContent ?? '').replace('{count}', count) : count;
+            (this.buttonText as HTMLElement).textContent = text;
         }
     }
 
@@ -323,7 +341,7 @@ export class BleetDropdownCustomAttribute {
 
     private swapItemClasses() {
         Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-            const item = this.itemsContainer?.querySelector(`[data-value="${option.value}"]`) as HTMLElement;
+            const item = this.itemsContainer?.querySelector(`[data-value="${CSS.escape(option.value)}"]`) as HTMLElement;
             if (!item) return;
 
             const checkmark = item.querySelector('[data-dropdown=item-check]') as HTMLElement | null;
@@ -374,7 +392,7 @@ export class BleetDropdownCustomAttribute {
     }
 
     private appendOption(option: HTMLOptionElement) {
-        const item = this.optionTemplate.content.cloneNode(true) as DocumentFragment;
+        const item = (this.optionTemplate as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
         const button = item.querySelector('button') as HTMLButtonElement;
 
         button.role = 'option';

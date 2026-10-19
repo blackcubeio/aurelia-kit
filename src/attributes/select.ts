@@ -68,7 +68,8 @@ export class BleetSelectCustomAttribute {
                 this.preparePanel();
             }
         });
-        this.selectObserver.observe(this.select, { childList: true });
+        // subtree: options added inside an <optgroup> rebuild the panel too
+        this.selectObserver.observe(this.select, { childList: true, subtree: true });
 
         this.button.ariaHasPopup = 'listbox';
         this.button.setAttribute('aria-controls', this.itemsPlace.id);
@@ -76,6 +77,7 @@ export class BleetSelectCustomAttribute {
 
         this.button?.addEventListener('click', this.onClickToggleMenu);
         this.itemsPlace?.addEventListener('click', this.onClickToggleItem);
+        this.select.addEventListener('change', this.onSelectChange);
     }
 
     public detaching()
@@ -85,6 +87,7 @@ export class BleetSelectCustomAttribute {
         this.selectObserver = undefined;
         this.button?.removeEventListener('click', this.onClickToggleMenu);
         this.itemsPlace?.removeEventListener('click', this.onClickToggleItem);
+        this.select?.removeEventListener('change', this.onSelectChange);
     }
 
     private onClickToggleMenu = (event: MouseEvent) => {
@@ -155,9 +158,16 @@ export class BleetSelectCustomAttribute {
         return this.toggleMenu();
     }
 
+    /**
+     * A value set on the native select by the page (programmatic change followed by a change event) is shown too.
+     */
+    private onSelectChange = () => {
+        this.swapItemClasses();
+    }
+
     private swapItemClasses() {
         Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-            const item = this.itemsPlace?.querySelector(`[data-value="${option.value}"]`) as HTMLElement;
+            const item = this.itemsPlace?.querySelector(`[data-value="${CSS.escape(option.value)}"]`) as HTMLElement;
             if (!item) return;
 
             const checkmark = item.querySelector('[data-select=item-check]') as HTMLElement | null;
@@ -205,7 +215,7 @@ export class BleetSelectCustomAttribute {
     }
 
     private appendOption(option: HTMLOptionElement) {
-        const item = this.optionTemplate.content.cloneNode(true) as DocumentFragment;
+        const item = (this.optionTemplate as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
         const button = item.querySelector('button') as HTMLButtonElement;
 
         button.role = 'option';

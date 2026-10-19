@@ -142,8 +142,10 @@ Behavior:
   current view.
 - A `<form>` submitted inside the dialog is posted by the element (multipart, method from `_method` or the form,
   POST by default, with the clicked submit button `name` / `value`); its `IDialogResponse` is applied the same way.
-- A click on an element inside `[data-dialog="close"]`, the Escape key, or a click on the overlay closes the dialog;
-  closing empties the view.
+- A `<form>` marked `data-dialog="native"` is not intercepted: the browser submits it (download, plain post).
+- A click on an element inside `[data-dialog="close"]`, the Escape key, or a click on the overlay closes the dialog
+  with the hide transition; closing empties the view. A `cancel` coming from an `<input type="file">` (file chooser
+  dismissed) does not close it. An `Open` received while the dialog is closing cancels the closing.
 - Statuses `Opening`, `Opened`, `Closing`, `Closed` (with the `id`) on `Channels.ModalStatus`.
 
 ```typescript
@@ -151,7 +153,7 @@ interface IDialogResponse {
     content?: string;         // the whole HTML of the dialog
     color?: UiColor;          // not used by the element: the server HTML carries its own colors
     icon?: string | null;     // not used by the element: the server HTML carries its own icon
-    action?: DialogAction;    // DialogAction.Close closes the dialog
+    action?: DialogAction;    // Close closes the dialog, RefreshAndClose closes it and reloads the page
     toast?: IToast;           // published on Channels.Toaster
     ajaxify?: IAjaxify;       // published on Channels.Ajaxify
     redirect?: string;        // used when there is no ajaxify
@@ -184,6 +186,14 @@ It listens on `Channels.Ajaxify` for its `id`:
 
 Both requests carry `X-Requested-For: Ajaxify`, so the server can answer with the fragment only.
 
+### `bleet-ajaxify-trigger`
+
+Posts the inputs it contains (and the `data-ajaxify="{id}"` inputs of its form) to `url` (else the form action) on
+`event` (`click` by default), then applies `{element, toast, ajaxify}` from the response. Rendered by
+`Bleet::ajaxify()->url($url)->trigger()` as attributes of another element. When the request fails, a danger toast is
+published with the texts given by the application, `Bleet::ajaxify()->errorTitle('…')->errorContent('…')`
+(options `error-title`, `error-content`); without content, the error is only logged.
+
 ```typescript
 interface IAjaxify {
     action: AjaxifyAction;   // Refresh = 'refresh', Run = 'run'
@@ -203,7 +213,8 @@ The toast container. One per page, rendered by `Bleet::toaster()->render()`. It 
 Markup it expects:
 
 ```html
-<div bleet-toaster class="fixed top-4 right-0 z-70 pr-4 flex flex-col gap-4 pointer-events-none">
+<div bleet-toaster popover="manual"
+     class="fixed inset-auto top-4 right-0 z-70 m-0 p-0 pr-4 border-0 bg-transparent overflow-visible flex flex-col gap-4 pointer-events-none">
 
     <!-- one template per UiColor: primary, secondary, success, danger, warning, info, accent -->
     <template data-toaster="success">
@@ -224,6 +235,10 @@ Markup it expects:
     <template data-toaster="icon-check-circle"><svg>…</svg></template>
 </div>
 ```
+
+The container is a manual popover (`popover="manual"`): it is shown again on each toast, so that the toasts pass over
+a dialog opened by `showModal()` (top layer), and hidden once the last toast is gone. Its classes undo the user agent
+box of a popover (`inset`, `margin`, `padding`, `border`, `background`, `overflow`).
 
 Behavior:
 
@@ -374,12 +389,13 @@ The side menu, rendered by `Bleet::sidebar()->…->render()`:
 Behavior:
 
 - Listens on `Channels.Menu`: `MenuAction.Open` applies the show classes and opens the overlay, `MenuAction.Close`
-  applies the hide classes and closes the overlay (`Toggle` is not handled). `aria-hidden` follows.
+  applies the hide classes and closes the overlay, `MenuAction.Toggle` does one or the other. `aria-hidden` follows.
 - A click on `[data-menu=close]` closes the menu; the menu closes too when the overlay closes.
 - Publishes `MenuStatus.Opening`, `Opened`, `Closing`, `Closed` on `Channels.MenuStatus`.
 - `[data-menu=toggle-button-ID]` shows or hides `[data-menu=toggle-list-ID]` (`hidden` attribute), sets the
-  data-menu-show / data-menu-hide classes of its `svg[data-menu=icon]` and its `aria-expanded`. The open state of
-  each list is kept in `localStorage` under `toggle-list-ID`.
+  data-menu-show / data-menu-hide classes of its `svg[data-menu=icon]` and its `aria-expanded`. Accordion: opening a
+  list closes the other ones. The open state of each list is kept in `localStorage` under `toggle-list-ID`; a button
+  added after the menu is attached is linked on its first click.
 
 ### `bleet-burger`
 
@@ -493,7 +509,8 @@ the value holder (it is what the form posts):
 Behavior:
 
 - The items are cloned from `item-template` for each option, and from `group-template` for each non empty
-  `<optgroup>`; they are rebuilt when the options of the native select change.
+  `<optgroup>`; they are rebuilt when the options of the native select change, inside an `<optgroup>` too.
+- A value set on the native select by the page is shown as soon as a `change` event is dispatched on it.
 - The selected item and its `item-check` get their data-select-show classes, the others their data-select-hide
   classes; `[data-select=value]` shows the selected option.
 - The button opens the panel (`hidden` removed, focus trapped, the selected item focused; Escape or a click outside
@@ -514,6 +531,7 @@ The advanced select: rendered by the same `Bleet::select()` as soon as `->search
 | `[data-dropdown=items-container]` | where the items are appended |
 | `[data-dropdown=empty]` | the "no result" text, `hidden` until a search matches nothing |
 | `data-dropdown-disabled="classes"` on the item template | the classes of an item whose option is disabled |
+| `<template data-dropdown="count">` | the button text when several options are selected without tags, `{count}` being their number (`->selectedCountText('{count} selected')`); without it, the number alone |
 
 Behavior, besides `bleet-select`:
 
@@ -524,7 +542,8 @@ Behavior, besides `bleet-select`:
   shows `[data-dropdown=empty]` when nothing matches; closing the panel clears it.
 - On open, the focus goes to the search input (or the selected item) and the selected item is scrolled into view.
 - Without tags, the button shows the placeholder option (value `''`) when nothing is selected, the option when one
-  is selected, `N selected` beyond.
+  is selected, the `count` template text beyond.
+- The panel does not open while the native select is disabled.
 
 ## Exports
 

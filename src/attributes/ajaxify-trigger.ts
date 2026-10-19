@@ -18,6 +18,8 @@ import {IApiService} from '@blackcube/aurelia-api';
  *   - mode: AjaxifyTriggerMode.Classic (default) or AjaxifyTriggerMode.PublishOnly
  *   - target: bleet-ajaxify id to publish the event to (publishOnly mode)
  *   - method: HTTP method for the ajaxify event (publishOnly mode, default: 'POST')
+ *   - errorTitle / errorContent: texts of the danger toast when the request fails, given by the application
+ *     (Bleet::ajaxify()->errorTitle()->errorContent()); without content, the error is only logged
  */
 @customAttribute({ name: 'bleet-ajaxify-trigger', defaultProperty: 'url' })
 export class BleetAjaxifyTriggerCustomAttribute {
@@ -29,6 +31,8 @@ export class BleetAjaxifyTriggerCustomAttribute {
     @bindable() mode: string = AjaxifyTriggerMode.Classic;
     @bindable() target: string = '';
     @bindable() method: string = 'POST';
+    @bindable() errorTitle: string = '';
+    @bindable() errorContent: string = '';
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-ajaxify-trigger'),
@@ -45,8 +49,8 @@ export class BleetAjaxifyTriggerCustomAttribute {
         this.element.addEventListener(this.event, this.onTrigger);
     }
 
-    public detached(): void {
-        this.logger.trace('detached');
+    public detaching(): void {
+        this.logger.trace('detaching');
         this.element.removeEventListener(this.event, this.onTrigger);
     }
 
@@ -146,15 +150,17 @@ export class BleetAjaxifyTriggerCustomAttribute {
             .catch((error) => {
                 this.logger.error('AJAX request failed', error);
 
-                this.ea.publish(Channels.Toaster, <IToaster>{
-                    action: ToasterAction.Add,
-                    toast: {
-                        color: UiColor.Danger,
-                        title: 'Erreur',
-                        content: 'Une erreur est survenue.',
-                        duration: 5000,
-                    } as IToast
-                });
+                if (this.errorContent !== '') {
+                    this.ea.publish(Channels.Toaster, <IToaster>{
+                        action: ToasterAction.Add,
+                        toast: {
+                            color: UiColor.Danger,
+                            title: this.errorTitle,
+                            content: this.errorContent,
+                            duration: 5000,
+                        } as IToast
+                    });
+                }
             });
     }
 

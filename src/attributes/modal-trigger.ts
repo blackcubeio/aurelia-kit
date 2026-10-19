@@ -2,6 +2,10 @@ import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} fr
 import {Channels, ModalAction} from '../enums/event-aggregator';
 import {IModal} from '../interfaces/event-aggregator';
 
+/**
+ * Click on the element: publishes ModalAction.Toggle on Channels.Modal with the id and url of the dialog to open
+ * (rendered by Bleet::modal($id)->trigger($url) / Bleet::drawer($id)->trigger($url)).
+ */
 @customAttribute({ name: 'bleet-modal-trigger', defaultProperty: 'id' })
 export class BleetModalTriggerCustomAttribute {
 
@@ -28,9 +32,9 @@ export class BleetModalTriggerCustomAttribute {
         this.element.addEventListener('click', this.onClick);
     }
 
-    public detached()
+    public detaching()
     {
-        this.logger.trace('detached');
+        this.logger.trace('detaching');
         this.element.removeEventListener('click', this.onClick);
     }
     public dispose()

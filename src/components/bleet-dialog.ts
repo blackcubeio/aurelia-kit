@@ -9,6 +9,8 @@ import { setState } from '../utils/state-classes';
 /**
  * Dialog (modal, drawer…) rendered by the PHP Modal and Drawer widgets. It holds no markup: the dialog classes come
  * from data-dialog-class, the loader from the "loader" slot, and everything else from the server HTML it loads.
+ * Every closing goes through close() (Escape included), so that the hide transition runs; an Open received while
+ * the dialog is closing cancels the closing.
  */
 @customElement('bleet-dialog')
 export class BleetDialog {
@@ -20,6 +22,7 @@ export class BleetDialog {
     private dialogElement!: HTMLDialogElement;
     private disposable?: IDisposable;
     private loading: boolean = false;
+    private closing: boolean = false;
     private contentView: string | null = null;
 
     public constructor(
@@ -33,12 +36,10 @@ export class BleetDialog {
 
     public attached(): void {
         this.disposable = this.ea.subscribe(Channels.Modal, this.onModalEvent);
-        this.dialogElement.addEventListener('close', this.onCloseEvent);
         this.dialogElement.addEventListener('cancel', this.onCancelEvent);
     }
 
     public detaching(): void {
-        this.dialogElement.removeEventListener('close', this.onCloseEvent);
         this.dialogElement.removeEventListener('cancel', this.onCancelEvent);
         this.unbindDialogEvents();
         this.disposable?.dispose();
@@ -56,14 +57,15 @@ export class BleetDialog {
 
     private onModalEvent = (data: IModal): void => {
         if (this.id && this.id !== '' && data.id === this.id) {
-            if (data.action === ModalAction.Open && this.dialogElement.open !== true) {
+            const isOpen = this.dialogElement.open === true && this.closing === false;
+            if (data.action === ModalAction.Open && isOpen === false) {
                 if (data.url) {
                     this.loadFromUrl(data.url);
                 }
-            } else if (data.action === ModalAction.Close && this.dialogElement.open === true) {
+            } else if (data.action === ModalAction.Close && isOpen === true) {
                 this.close();
             } else if (data.action === ModalAction.Toggle) {
-                if (this.dialogElement.open === true) {
+                if (isOpen === true) {
                     this.close();
                 } else if (data.url) {
                     this.loadFromUrl(data.url);
@@ -72,12 +74,15 @@ export class BleetDialog {
         }
     }
 
-    private onCloseEvent = (event: Event): void => {
-        this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Close });
-    }
-
+    /**
+     * Escape: the browser would close the dialog at once, the hide transition runs instead. A cancel bubbling from
+     * an <input type="file"> (file chooser dismissed) is not for the dialog.
+     */
     private onCancelEvent = (event: Event): void => {
-        this.close();
+        if (event.target === this.dialogElement) {
+            event.preventDefault();
+            this.close();
+        }
     }
 
     private onDialogClick = (event: MouseEvent): void => {
@@ -88,9 +93,12 @@ export class BleetDialog {
         }
     }
 
+    /**
+     * A form of the dialog is posted by the element, unless it is marked data-dialog="native" (download, plain post).
+     */
     private onFormSubmit = (event: SubmitEvent): void => {
         const form = (event.target as HTMLElement).closest('form');
-        if (form) {
+        if (form && form.getAttribute('data-dialog') !== 'native') {
             event.preventDefault();
 
             const formData = new FormData(form);
@@ -141,7 +149,8 @@ export class BleetDialog {
     }
 
     private executeActions(response: IDialogResponse): void {
-        if (response.action === DialogAction.Close) {
+        const refresh = response.refresh === true || response.action === DialogAction.RefreshAndClose;
+        if (response.action === DialogAction.Close || response.action === DialogAction.RefreshAndClose) {
             this.close();
         }
 
@@ -155,7 +164,7 @@ export class BleetDialog {
             this.ea.publish(Channels.Ajaxify, response.ajaxify);
         } else if (response.redirect) {
             this.p.window.location.href = response.redirect;
-        } else if (response.refresh) {
+        } else if (refresh === true) {
             this.p.window.location.reload();
         }
     }
@@ -173,6 +182,7 @@ export class BleetDialog {
     }
 
     private open(): void {
+        this.closing = false;
         this.bindDialogEvents();
         this.transitionService.run(this.dialogElement, (element) => {
             this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Open });
@@ -187,16 +197,22 @@ export class BleetDialog {
     }
 
     private close(): void {
+        this.closing = true;
         this.transitionService.run(this.dialogElement, (element) => {
-            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closing, id: this.id });
-            this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Close });
-            setState(element, 'dialog', 'hide', this.element);
+            if (this.closing === true) {
+                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closing, id: this.id });
+                this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Close });
+                setState(element, 'dialog', 'hide', this.element);
+            }
         }, (element) => {
-            (element as HTMLDialogElement).close();
-            this.unbindDialogEvents();
-            this.contentView = null;
-            this.loading = false;
-            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
+            if (this.closing === true) {
+                this.closing = false;
+                (element as HTMLDialogElement).close();
+                this.unbindDialogEvents();
+                this.contentView = null;
+                this.loading = false;
+                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
+            }
         });
     }
 }
