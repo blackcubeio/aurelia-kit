@@ -58,6 +58,9 @@ export class BleetDropdownCustomAttribute {
         this.withTags = this.tagTemplate !== null;
     }
 
+    /**
+     * The panel is rebuilt when the options of the native select change, inside an <optgroup> too (subtree).
+     */
     public attached()
     {
         this.logger.trace('attached');
@@ -87,7 +90,6 @@ export class BleetDropdownCustomAttribute {
                 this.preparePanel();
             }
         });
-        // subtree: options added inside an <optgroup> rebuild the panel too
         this.selectObserver.observe(this.select, { childList: true, subtree: true });
 
         this.button.ariaHasPopup = 'listbox';
@@ -171,6 +173,12 @@ export class BleetDropdownCustomAttribute {
         return Promise.resolve();
     }
 
+    /**
+     * The panel opens on its SELECTION, not on its first item: once the panel is shown (a hidden element has no
+     * geometry), the selected item is scrolled into view — `nearest` scrolls the panel only when the item is out of
+     * sight, and never the page. Without it, with a search field taking the focus, the current value of a long list
+     * stayed below the fold.
+     */
     private toggleMenu = () => {
         const isClosed = this.itemsPlace?.hidden;
         return new Promise((resolve) => {
@@ -190,11 +198,6 @@ export class BleetDropdownCustomAttribute {
                     .then(() => {
                         this.logger.trace('toggleMenu opened');
                         this.itemsPlace!.hidden = false;
-                        // The panel opens on its SELECTION, not on its first item. With a search field the focus goes
-                        // to the field, so nothing brings the selected item into view any more: on a list of thirty
-                        // entries the current value stayed below the fold (measured on a project list, 2026-09-06).
-                        // `nearest` scrolls the panel only when the item is out of sight, and never jumps the page.
-                        // After `hidden = false`: a hidden element has no geometry to scroll to.
                         (this.itemsPlace?.querySelector('[aria-selected="true"]') as HTMLElement | null)
                             ?.scrollIntoView({ block: 'nearest' });
                         resolve(void 0);
@@ -211,12 +214,14 @@ export class BleetDropdownCustomAttribute {
         });
     }
 
+    /**
+     * A disabled option is shown but never chosen: the native <option disabled> is the source of truth.
+     */
     private onClickToggleItem = (event: MouseEvent) => {
         this.logger.trace('onClickItem', event);
         event.preventDefault();
         const element = (event.target as HTMLElement).closest('[data-value]') as HTMLElement;
         if (!element) return;
-        // A disabled option is shown but never chosen: the native `<option disabled>` is the source of truth.
         if (element.getAttribute('aria-disabled') === 'true') return;
 
         const clickedValue = element.dataset.value;
@@ -300,6 +305,10 @@ export class BleetDropdownCustomAttribute {
         }
     }
 
+    /**
+     * Several options selected without tags: the text of template[data-dropdown=count] with {count} replaced, given
+     * by the application, else the number alone.
+     */
     private updateButtonText() {
         const selectedOptions = Array.from((this.select as HTMLSelectElement).options).filter(opt => opt.selected);
 
@@ -309,7 +318,6 @@ export class BleetDropdownCustomAttribute {
         } else if (selectedOptions.length === 1) {
             (this.buttonText as HTMLElement).innerHTML = selectedOptions[0].innerHTML;
         } else {
-            // text given by the application in template[data-dropdown=count] ({count}), the number alone without it
             const count = String(selectedOptions.length);
             const text = this.countTemplate !== null ? (this.countTemplate.content.textContent ?? '').replace('{count}', count) : count;
             (this.buttonText as HTMLElement).textContent = text;
@@ -391,6 +399,10 @@ export class BleetDropdownCustomAttribute {
         this.swapItemClasses();
     }
 
+    /**
+     * An <option disabled> gives an item that stays visible (the reader knows it exists) but cannot be taken: no
+     * click, no focus, and the classes the template declares for that state (data-dropdown-disabled).
+     */
     private appendOption(option: HTMLOptionElement) {
         const item = (this.optionTemplate as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
         const button = item.querySelector('button') as HTMLButtonElement;
@@ -403,8 +415,6 @@ export class BleetDropdownCustomAttribute {
         itemValue.dataset.value = option.value;
         itemText.innerHTML = option.innerHTML;
 
-        // `<option disabled>` → the item stays visible (so the reader knows it exists) but cannot be taken: no click,
-        // no focus, and the classes the template declares for that state (`data-dropdown-disabled`).
         if (option.disabled) {
             button.disabled = true;
             button.setAttribute('aria-disabled', 'true');

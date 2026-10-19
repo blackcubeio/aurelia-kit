@@ -39,6 +39,9 @@ export class BleetSelectCustomAttribute {
         this.itemsPlace = this.element.querySelector('[data-select=items]') as HTMLElement;
     }
 
+    /**
+     * The panel is rebuilt when the options of the native select change, inside an <optgroup> too (subtree).
+     */
     public attached()
     {
         this.logger.trace('attached');
@@ -68,7 +71,6 @@ export class BleetSelectCustomAttribute {
                 this.preparePanel();
             }
         });
-        // subtree: options added inside an <optgroup> rebuild the panel too
         this.selectObserver.observe(this.select, { childList: true, subtree: true });
 
         this.button.ariaHasPopup = 'listbox';

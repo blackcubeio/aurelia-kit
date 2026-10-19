@@ -18,7 +18,7 @@ export class StorageService
     /**
      * Value stored under key, or def when there is none; an unreadable value is removed and gives def.
      */
-    public load(key: string, def: any = null): any
+    public load(key: string, def: unknown = null): unknown
     {
         this.logger.trace('load', key);
         let result = def;
@@ -34,7 +34,7 @@ export class StorageService
         return result;
     }
 
-    public save(key: string, value: any): void
+    public save(key: string, value: unknown): void
     {
         this.logger.trace('save', key, value);
         localStorage.setItem(key, JSON.stringify(value));
