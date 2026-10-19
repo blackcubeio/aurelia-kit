@@ -21,7 +21,7 @@ The widgets that need a third-party library come as bridges, registered next to 
 | Bridge | Attribute | Library | Server side |
 |---|---|---|---|
 | `@blackcube/aurelia-bridge-quill` | `bleet-quilljs` | Quill | — |
-| `@blackcube/aurelia-bridge-resumablejs` | `bleet-upload` | Resumable.js | `blackcube/yii-resumable` |
+| `@blackcube/aurelia-bridge-resumablejs` | `bleet-upload` | Resumable.js | `blackcube/resumable` |
 
 ```typescript
 au.register(BleetConfiguration, QuillConfiguration, ResumableConfiguration);
