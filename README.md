@@ -1,0 +1,538 @@
+# @blackcube/aurelia-kit
+
+Aurelia 2 custom attributes and services that bring the Bleet PHP widgets (`blackcube/bleet`) to life.
+
+The kit holds behavior only: no HTML template, no CSS. Every element it works on is rendered by the PHP
+widgets, styled with Tailwind classes written in the PHP markup. The HTTP layer comes from
+`@blackcube/aurelia-api`.
+
+## Installation
+
+```bash
+npm install @blackcube/aurelia-kit @blackcube/aurelia-api
+```
+
+Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^1.0.0`.
+
+The package is ESM only (`dist/index.es.js`, built by Vite in library mode); the application bundler resolves it.
+
+The widgets that need a third-party library come as bridges, registered next to `BleetConfiguration`:
+
+| Bridge | Attribute | Library | Server side |
+|---|---|---|---|
+| `@blackcube/aurelia-bridge-quill` | `bleet-quilljs` | Quill | — |
+| `@blackcube/aurelia-bridge-resumablejs` | `bleet-upload` | Resumable.js | `blackcube/yii-resumable` |
+
+```typescript
+au.register(BleetConfiguration, QuillConfiguration, ResumableConfiguration);
+```
+
+`setState(element, name, 'show' | 'hide')` (state classes, see below) is exported for the bridges.
+
+## Configuration
+
+Register `BleetConfiguration` once, then enhance the page rendered by PHP:
+
+```typescript
+import Aurelia from 'aurelia';
+import { BleetConfiguration } from '@blackcube/aurelia-kit';
+
+const au = new Aurelia();
+au.register(BleetConfiguration);
+au.enhance({ host: document.body, component: {} });
+```
+
+`BleetConfiguration.customize(callback)` takes the `@blackcube/aurelia-api` configuration callback
+(transports, base URL, CSRF) and registers every attribute below.
+
+## Markup contract
+
+The PHP widgets render the markup; the attributes only read it. Three conventions, all scoped by the
+attribute name (`toaster` for `bleet-toaster`):
+
+| Markup | Meaning |
+|---|---|
+| `<template data-toaster="name">` | a piece of markup the attribute clones (a toast card, an icon) |
+| `data-toaster="name"` on an element | a slot the attribute fills or listens to (title, content, close button) |
+| `data-toaster-show="classes"` / `data-toaster-hide="classes"` | the Tailwind classes of the shown and hidden states; the attribute removes one set and adds the other |
+
+An element that has the `-show` / `-hide` pair starts with its hidden classes in `class`.
+An element that must leave the layout when hidden also carries the HTML `hidden` attribute
+(Tailwind's preflight turns it into `display: none`); the attribute toggles it, never a class.
+
+Attribute options use the Aurelia multi-binding syntax, as written by the PHP widgets:
+`bleet-toaster-trigger="color: success; title: Saved; content: Done; duration: 3000"`.
+
+## Overlay
+
+### `bleet-overlay`
+
+The backdrop behind modals and drawers. One per page, rendered by `Bleet::overlay()`:
+
+```html
+<div bleet-overlay hidden
+     class="fixed inset-0 bg-black/70 z-40 lg:z-60 opacity-0 transition-opacity duration-300"
+     data-overlay-show="opacity-100"
+     data-overlay-hide="opacity-0"></div>
+```
+
+Behavior:
+
+- Listens on `Channels.Overlay` for `OverlayAction.Open`, `Close` and `Toggle`.
+- Open: removes `hidden`, then applies the show classes on the next frame. Close: applies the hide classes, then
+  sets `hidden` back once the transition ends.
+- Publishes `OverlayStatus.Opening`, `Opened`, `Closing`, `Closed` on `Channels.OverlayStatus`.
+- A click on the backdrop closes it and publishes `OverlayAction.Close` on `Channels.Overlay`, so the open
+  modal or drawer closes too.
+
+```typescript
+resolve(IEventAggregator).publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Open });
+```
+
+## Dialogs
+
+### `<bleet-dialog>`
+
+One custom element for every dialog — a modal and a drawer only differ by their classes and by the HTML the server
+sends. Its template holds no markup of its own:
+
+```html
+<dialog ref="dialogElement" class.bind="dialogClass">
+    <au-slot name="loader" if.bind="loading"><progress></progress></au-slot>
+    <template else>
+        <au-compose if.bind="contentView" template.bind="contentView"></au-compose>
+    </template>
+</dialog>
+```
+
+Rendered by `Bleet::modal($id)->render()` or `Bleet::drawer($id)->render()`, one per id, usually in the layout:
+
+```html
+<bleet-dialog id="editUser"
+              data-dialog-class="fixed inset-0 z-50 … transition duration-300 opacity-0"
+              data-dialog-show="opacity-100"
+              data-dialog-hide="opacity-0"
+              load-error="…"
+              submit-error="…">
+    <div au-slot="loader">…</div>   <!-- frame + spinner shown while the content loads -->
+</bleet-dialog>
+```
+
+| Host attribute | Meaning |
+|---|---|
+| `id` | the dialog id, matched against `IModal.id` |
+| `data-dialog-class` | classes of the `<dialog>`, including its hidden state classes |
+| `data-dialog-show` / `data-dialog-hide` | classes swapped on the `<dialog>` when it opens / closes (the drawer uses `translate-x-0` / `translate-x-full`) |
+| `load-error` / `submit-error` | texts of the danger toast when the GET / a form post fails, given by the application (`->loadError('…')`, `->submitError('…')`); without text, the error is only logged |
+| `au-slot="loader"` child | the loader; without it, a bare `<progress>` is shown |
+
+Opening — publish on `Channels.Modal`, or put `bleet-modal-trigger` on a button (`Bleet::modal($id)->trigger($url)`,
+`Bleet::drawer($id)->trigger($url)`):
+
+```typescript
+resolve(IEventAggregator).publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'editUser', url: '/user/42/edit' });
+```
+
+Behavior:
+
+- `Open` (or `Toggle` when closed) with a `url`: shows the loader, opens the dialog (`showModal()`, overlay open,
+  show classes), GETs the `url` and expects an `IDialogResponse`.
+- `content` is the whole HTML of the dialog (frame, header, body, footer), rendered by the server; it becomes the
+  view of the `au-compose`, so the `bleet-*` attributes it holds work. A response without `content` keeps the
+  current view.
+- A `<form>` submitted inside the dialog is posted by the element (multipart, method from `_method` or the form,
+  POST by default, with the clicked submit button `name` / `value`); its `IDialogResponse` is applied the same way.
+- A click on an element inside `[data-dialog="close"]`, the Escape key, or a click on the overlay closes the dialog;
+  closing empties the view.
+- Statuses `Opening`, `Opened`, `Closing`, `Closed` (with the `id`) on `Channels.ModalStatus`.
+
+```typescript
+interface IDialogResponse {
+    content?: string;         // the whole HTML of the dialog
+    color?: UiColor;          // not used by the element: the server HTML carries its own colors
+    icon?: string | null;     // not used by the element: the server HTML carries its own icon
+    action?: DialogAction;    // DialogAction.Close closes the dialog
+    toast?: IToast;           // published on Channels.Toaster
+    ajaxify?: IAjaxify;       // published on Channels.Ajaxify
+    redirect?: string;        // used when there is no ajaxify
+    refresh?: boolean;        // reloads the page when there is neither ajaxify nor redirect
+}
+```
+
+PHP side, `AureliaCommunication::dialogContent($content, $color)` builds the `content` / `color` part of it.
+
+## Ajaxify
+
+### `<bleet-ajaxify>`
+
+A custom element with no markup of its own: its template is `<au-slot if.bind="!ajaxedView">` (the content rendered
+by PHP) and `<au-compose if.bind="ajaxedView" template.bind="ajaxedView">` (the content fetched later). Rendered by
+`Bleet::ajaxify($id)->url($url)->open()` … `Bleet::ajaxify()->close()`:
+
+```html
+<bleet-ajaxify id="contents-list" url="/contents/list">
+    … content rendered by PHP …
+</bleet-ajaxify>
+```
+
+It listens on `Channels.Ajaxify` for its `id`:
+
+- `AjaxifyAction.Refresh`: GETs `url` (the event one, else its own) and replaces its content with the response.
+- `AjaxifyAction.Run`: sends `body` (FormData as multipart, anything else as JSON), or the form it contains or is
+  inside, with `method` (POST by default) to `url` (the event one, else its own, else the form action), and replaces
+  its content with the response.
+
+Both requests carry `X-Requested-For: Ajaxify`, so the server can answer with the fragment only.
+
+```typescript
+interface IAjaxify {
+    action: AjaxifyAction;   // Refresh = 'refresh', Run = 'run'
+    id?: string;             // the zone that answers; a zone ignores the events of other ids
+    url?: string;
+    method?: string;
+    body?: unknown;          // FormData is sent as multipart, anything else as JSON
+}
+```
+
+## Toasts
+
+### `bleet-toaster`
+
+The toast container. One per page, rendered by `Bleet::toaster()->render()`. It listens on `Channels.Toaster`.
+
+Markup it expects:
+
+```html
+<div bleet-toaster class="fixed top-4 right-0 z-70 pr-4 flex flex-col gap-4 pointer-events-none">
+
+    <!-- one template per UiColor: primary, secondary, success, danger, warning, info, accent -->
+    <template data-toaster="success">
+        <div class="… translate-x-full opacity-0 transition-all duration-500"
+             data-toaster-show="translate-x-0 opacity-100"
+             data-toaster-hide="translate-x-full opacity-0">
+            …
+            <div data-toaster="icon"></div>           <!-- receives the icon template -->
+            <p data-toaster="title"></p>             <!-- text; removed when the toast has no title -->
+            <div data-toaster="content"></div>       <!-- HTML -->
+            <button data-toaster="close">…</button>  <!-- click closes the toast; its screen reader text
+                                                          comes from Bleet::toaster()->closeLabel('…') -->
+            …
+        </div>
+    </template>
+
+    <!-- one template per UiToastIcon: information-circle, check-circle, exclamation-triangle, x-circle -->
+    <template data-toaster="icon-check-circle"><svg>…</svg></template>
+</div>
+```
+
+Behavior:
+
+- `ToasterAction.Add`: clones `template[data-toaster=<color>]`, puts the icon of
+  `template[data-toaster=icon-<icon>]` in the `icon` slot, fills `title` and `content`, appends the card to the
+  container, then swaps its hide classes for its show classes. With `duration` > 0 the toast closes itself after
+  `duration` ms; `0` keeps it until it is closed.
+- `ToasterAction.Remove` (or a click on `close`): swaps the show classes for the hide classes, waits for the end
+  of the transition, removes the card.
+- A toast whose `id` is already displayed is ignored. A color without template is logged and ignored.
+
+Publishing a toast from TypeScript:
+
+```typescript
+import { resolve, IEventAggregator } from 'aurelia';
+import { Channels, IToaster, ToasterAction, UiColor, UiToastIcon } from '@blackcube/aurelia-kit';
+
+resolve(IEventAggregator).publish(Channels.Toaster, <IToaster>{
+    action: ToasterAction.Add,
+    toast: {
+        color: UiColor.Success,
+        icon: UiToastIcon.Success,
+        title: 'Saved',
+        content: 'The page has been saved.',
+        duration: 5000,
+    },
+});
+```
+
+```typescript
+interface IToaster {
+    action: ToasterAction;   // Add = 'add', Remove = 'remove'
+    toast?: IToast;
+}
+
+interface IToast {
+    id?: string;             // generated when absent
+    color: UiColor;          // default Info
+    icon?: UiToastIcon;      // default Info
+    title?: string;
+    content: string;         // HTML
+    duration?: number;       // ms, 0 = no auto close
+}
+```
+
+### `bleet-toast`
+
+Publishes one toast when the page loads (after `DOMContentLoaded`). Rendered by `Bleet::toast()->…->render()`
+as a hidden element:
+
+```html
+<div hidden bleet-toast="color: success; icon: check-circle; title: Saved; content: Done; duration: 3000"></div>
+```
+
+Options: `id`, `color`, `icon`, `title`, `content`, `duration` (same meaning as `IToast`).
+
+### `bleet-toaster-trigger`
+
+Publishes one toast on click. Rendered by `Bleet::toast()->…->trigger()` as attributes of another element:
+
+```html
+<button bleet-toaster-trigger="color: success; content: Saved!">Save</button>
+```
+
+Options: `id`, `color`, `icon`, `title`, `content`, `duration`.
+
+## Alerts
+
+### `bleet-alert`
+
+A dismissible alert, rendered by `Bleet::alert()->content('…')->dismissible()->render()`:
+
+```html
+<div bleet-alert class="border-l-4 p-4 transition-all duration-300 opacity-100 …"
+     data-alert-show="opacity-100"
+     data-alert-hide="opacity-0">
+    …
+    <button type="button" data-alert="close">…</button>
+</div>
+```
+
+Behavior: a click on `[data-alert=close]` sets the alert height to its content height, then to `0` with the hide
+classes; once the transition ends, the alert gets `hidden` and is removed.
+
+## Popovers
+
+### `bleet-popover`
+
+A floating label placed next to its trigger. The attribute value is its id; the element is `fixed`:
+
+```html
+<div bleet-popover="list-popover-edit"
+     class="fixed z-50 hidden … pointer-events-none whitespace-nowrap"
+     data-popover-show="block"
+     data-popover-hide="hidden">Edit</div>
+```
+
+The popover is shown and hidden by its classes, not by the `hidden` attribute: to be placed it is measured with
+`style.display = 'block'`, which the `hidden` attribute (`display: none !important`) would defeat.
+
+Behavior:
+
+- Listens on `Channels.Popover` for its `id`: `PopoverAction.Open`, `Close`, `Toggle`.
+- Open applies the show classes; with a `rect`, places the popover 10px above it, centered (below it when there is
+  no room above), kept 4px inside the viewport. Close applies the hide classes.
+- Publishes `PopoverStatus.Opened` / `Closed` with the `id` on `Channels.PopoverStatus`.
+
+```typescript
+interface IPopover {
+    action: PopoverAction;   // Open = 'open', Close = 'close', Toggle = 'toggle'
+    id?: string;             // the popover that answers
+    rect?: DOMRect;          // where to place it; without it the popover keeps its position
+}
+```
+
+### `bleet-popover-trigger`
+
+```html
+<a href="…" bleet-popover-trigger="list-popover-edit">…</a>
+```
+
+`mouseenter` publishes `PopoverAction.Open` with the bounding rectangle of the element, `mouseleave` publishes
+`PopoverAction.Close`. Options: `id`, `absolute` (default `true`; `false` sends no rectangle):
+`bleet-popover-trigger="id: list-popover-edit; absolute.bind: false"`.
+
+## Navigation
+
+### `bleet-menu`
+
+The side menu, rendered by `Bleet::sidebar()->…->render()`:
+
+```html
+<aside bleet-menu class="fixed inset-y-0 left-0 … transform -translate-x-full lg:translate-x-0 transition-transform …"
+       data-menu-show="translate-x-0"
+       data-menu-hide="-translate-x-full">
+    <button type="button" data-menu="close">…</button>
+    …
+    <li>
+        <button data-menu="toggle-button-pages" aria-expanded="false">
+            Pages
+            <svg data-menu="icon" data-menu-show="rotate-180">…</svg>
+        </button>
+        <ul data-menu="toggle-list-pages" hidden>…</ul>
+    </li>
+</aside>
+```
+
+Behavior:
+
+- Listens on `Channels.Menu`: `MenuAction.Open` applies the show classes and opens the overlay, `MenuAction.Close`
+  applies the hide classes and closes the overlay (`Toggle` is not handled). `aria-hidden` follows.
+- A click on `[data-menu=close]` closes the menu; the menu closes too when the overlay closes.
+- Publishes `MenuStatus.Opening`, `Opened`, `Closing`, `Closed` on `Channels.MenuStatus`.
+- `[data-menu=toggle-button-ID]` shows or hides `[data-menu=toggle-list-ID]` (`hidden` attribute), sets the
+  data-menu-show / data-menu-hide classes of its `svg[data-menu=icon]` and its `aria-expanded`. The open state of
+  each list is kept in `localStorage` under `toggle-list-ID`.
+
+### `bleet-burger`
+
+The button that opens the menu, rendered by the Header widget (`Bleet::burger()`):
+
+```html
+<button type="button" bleet-burger>…</button>
+```
+
+A click publishes `MenuAction.Open` on `Channels.Menu`.
+
+### `bleet-profile`
+
+The user menu, rendered by `Bleet::profile()->…->render()`. The attribute value is its optional id:
+
+```html
+<div bleet-profile class="relative">
+    <button type="button" data-profile="toggle" aria-haspopup="menu" aria-expanded="false">…</button>
+    <div data-profile="panel" hidden
+         class="absolute … transition transform opacity-0 scale-95 pointer-events-none"
+         data-profile-show="opacity-100 scale-100"
+         data-profile-hide="opacity-0 scale-95 pointer-events-none">
+        <a href="…">…</a>
+    </div>
+</div>
+```
+
+Behavior:
+
+- A click on `[data-profile=toggle]` opens the panel: `aria-expanded`, `hidden` removed, show classes on the next
+  frame, focus trapped in the panel (first link or button focused; Tab and the arrow keys move inside it). A second
+  click, Escape or a click outside closes it: hide classes, then `hidden` once the transition ends.
+- `ProfileAction.Close` on `Channels.Profile` closes it (every profile without `id`, this one with its `id`).
+- Publishes `ProfileStatus.Opening`, `Opened`, `Closing`, `Closed` with the `id` on `Channels.ProfileStatus`.
+
+### `bleet-tabs`
+
+Tabs, rendered by `Tab::widget()->begin()` … `TabPanel::begin('Label', active: true)` … `Tab::end()`:
+
+```html
+<div bleet-tabs>
+    <select data-tabs="select" aria-label="…">
+        <option value="0" selected>Profile</option>
+        <option value="1">Settings</option>
+    </select>
+    <nav aria-label="…">
+        <button type="button" role="tab" data-tabs="tab-0" aria-selected="true" class="… active classes">Profile</button>
+        <button type="button" role="tab" data-tabs="tab-1" aria-selected="false" class="… inactive classes">Settings</button>
+    </nav>
+    <div role="tabpanel" data-tabs="panel-0" aria-hidden="false">…</div>
+    <div role="tabpanel" data-tabs="panel-1" aria-hidden="true" hidden>…</div>
+</div>
+```
+
+Behavior:
+
+- The classes of the active and inactive buttons are read once from the markup (the first
+  `[aria-selected=true]` and `[aria-selected=false]` buttons).
+- A click on `[data-tabs=tab-N]` gives it the active classes and `aria-selected="true"` (the others the inactive
+  ones), shows `[data-tabs=panel-N]` (`hidden` removed, `aria-hidden="false"`), hides the other panels, and sets the
+  select to `N`.
+- Changing the select clicks the matching button.
+
+## Forms
+
+### `bleet-password`
+
+A password field with a show/hide button, rendered by `Bleet::input($model, 'password')->password()->showable()`:
+
+```html
+<div bleet-password class="relative …">
+    <input type="password" …>
+    <button type="button" data-password="toggle">
+        <span data-password="icon-hidden" data-password-show data-password-hide="hidden">…</span>
+        <span data-password="icon-visible" data-password-show data-password-hide="hidden" class="hidden">…</span>
+    </button>
+</div>
+```
+
+A click on `[data-password=toggle]` switches the input between `password` and `text`, and sets the show / hide
+classes of the two icons (`icon-visible` shown while the password is visible).
+
+### `bleet-select`
+
+A styled single select, rendered by `Bleet::select($model, 'country')->options([…])`. The native `<select>` stays
+the value holder (it is what the form posts):
+
+```html
+<div bleet-select class="relative">
+    <select name="…" class="sr-only" aria-hidden="true" tabindex="-1">…</select>
+    <button type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span data-select="value"></span>
+        …
+    </button>
+    <div data-select="items" role="listbox" tabindex="-1" hidden>
+        <template data-select="item-template">
+            <button type="button" data-value
+                    data-select-show="… selected classes"
+                    data-select-hide="… unselected classes">
+                <span data-select="item-text"></span>
+                <span data-select="item-check" data-select-show="…" data-select-hide="hidden …">…</span>
+            </button>
+        </template>
+        <template data-select="group-template">
+            <div data-select="group" role="presentation"><span data-select="group-label"></span></div>
+        </template>
+    </div>
+</div>
+```
+
+Behavior:
+
+- The items are cloned from `item-template` for each option, and from `group-template` for each non empty
+  `<optgroup>`; they are rebuilt when the options of the native select change.
+- The selected item and its `item-check` get their data-select-show classes, the others their data-select-hide
+  classes; `[data-select=value]` shows the selected option.
+- The button opens the panel (`hidden` removed, focus trapped, the selected item focused; Escape or a click outside
+  closes it). It does nothing when the native select is disabled.
+- A click on an item selects its option, dispatches a bubbling `change` on the native select, and closes the panel.
+
+### `bleet-dropdown`
+
+The advanced select: rendered by the same `Bleet::select()` as soon as `->searchable()`, `->multiple()` or
+`->withTags()` is set. Same native select, same templates under the `dropdown` name, plus:
+
+| Markup | Meaning |
+|---|---|
+| `[data-dropdown=value]` in the button | the selected option (no tags) |
+| `[data-dropdown=tags]` in the button | the tags of the selected options (`->withTags()`), with `[data-dropdown=placeholder]` shown while nothing is selected (`hidden` attribute) |
+| `<template data-dropdown="tag-template">` | one tag: an element with `data-tag-value`, its `[data-dropdown=tag-text]` and a `[data-dropdown=tag-remove]` button |
+| `[data-dropdown=search]` | the search input (`->searchable()`) |
+| `[data-dropdown=items-container]` | where the items are appended |
+| `[data-dropdown=empty]` | the "no result" text, `hidden` until a search matches nothing |
+| `data-dropdown-disabled="classes"` on the item template | the classes of an item whose option is disabled |
+
+Behavior, besides `bleet-select`:
+
+- Multiple: a click toggles the option and the panel stays open; single: a click selects the option and closes it.
+- A disabled `<option>` gives a disabled item (`aria-disabled`, data-dropdown-disabled classes) that cannot be
+  chosen.
+- The search filters the items on their text (`hidden` attribute), hides the groups left without visible item,
+  shows `[data-dropdown=empty]` when nothing matches; closing the panel clears it.
+- On open, the focus goes to the search input (or the selected item) and the selected item is scrolled into view.
+- Without tags, the button shows the placeholder option (value `''`) when nothing is selected, the option when one
+  is selected, `N selected` beyond.
+
+## Exports
+
+Attributes: `BleetToasterCustomAttribute`, `BleetToastCustomAttribute`, `BleetToasterTriggerCustomAttribute`,
+and the attributes of the other widgets. Enums: `Channels`, `ToasterAction`, `ToasterStatus`, `UiColor`,
+`UiToastIcon`, `UiIcon`, and the actions and statuses of the other channels. Interfaces: `IToaster`, `IToast`,
+and the payloads of the other channels. Services: `IStorageService`, `ITransitionService`, `ITrapFocusService`.
+
+## License
+
+BSD-3-Clause, see [LICENSE.md](LICENSE.md).
