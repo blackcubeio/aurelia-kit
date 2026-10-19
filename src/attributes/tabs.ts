@@ -82,8 +82,9 @@ export class BleetTabsCustomAttribute {
             }
         });
 
-        if (this.select) {
+        if (this.select && this.select.value !== tabIndex) {
             this.select.value = tabIndex;
+            this.select.dispatchEvent(new Event('change', { bubbles: true }));
         }
     }
 

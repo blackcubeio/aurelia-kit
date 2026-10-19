@@ -478,49 +478,35 @@ A password field with a show/hide button, rendered by `Bleet::input($model, 'pas
 A click on `[data-password=toggle]` switches the input between `password` and `text`, and sets the show / hide
 classes of the two icons (`icon-visible` shown while the password is visible).
 
-### `bleet-select`
+### `bleet-dropdown`
 
-A styled single select, rendered by `Bleet::select($model, 'country')->options([…])`. The native `<select>` stays
+Every select of Bleet, rendered by `Bleet::select($model, 'country')->optionsData([…])`; `->searchable()`,
+`->multiple()` and `->withTags()` add the search, the multiple choice and the tags. The native `<select>` stays
 the value holder (it is what the form posts):
 
 ```html
-<div bleet-select class="relative">
+<div bleet-dropdown class="relative">
     <select name="…" class="sr-only" aria-hidden="true" tabindex="-1">…</select>
     <button type="button" aria-haspopup="listbox" aria-expanded="false">
-        <span data-select="value"></span>
+        <span data-dropdown="value"></span>
         …
     </button>
-    <div data-select="items" role="listbox" tabindex="-1" hidden>
-        <template data-select="item-template">
+    <div data-dropdown="items" role="listbox" tabindex="-1" hidden>
+        <div data-dropdown="items-container"></div>
+        <template data-dropdown="item-template">
             <button type="button" data-value
-                    data-select-show="… selected classes"
-                    data-select-hide="… unselected classes">
-                <span data-select="item-text"></span>
-                <span data-select="item-check" data-select-show="…" data-select-hide="hidden …">…</span>
+                    data-dropdown-show="… selected classes"
+                    data-dropdown-hide="… unselected classes">
+                <span data-dropdown="item-text"></span>
+                <span data-dropdown="item-check" data-dropdown-show="…" data-dropdown-hide="hidden …">…</span>
             </button>
         </template>
-        <template data-select="group-template">
-            <div data-select="group" role="presentation"><span data-select="group-label"></span></div>
+        <template data-dropdown="group-template">
+            <div data-dropdown="group" role="presentation"><span data-dropdown="group-label"></span></div>
         </template>
     </div>
 </div>
 ```
-
-Behavior:
-
-- The items are cloned from `item-template` for each option, and from `group-template` for each non empty
-  `<optgroup>`; they are rebuilt when the options of the native select change, inside an `<optgroup>` too.
-- A value set on the native select by the page is shown as soon as a `change` event is dispatched on it.
-- The selected item and its `item-check` get their data-select-show classes, the others their data-select-hide
-  classes; `[data-select=value]` shows the selected option.
-- The button opens the panel (`hidden` removed, focus trapped, the selected item focused; Escape or a click outside
-  closes it). It does nothing when the native select is disabled.
-- A click on an item selects its option, dispatches a bubbling `change` on the native select, and closes the panel.
-
-### `bleet-dropdown`
-
-The advanced select: rendered by the same `Bleet::select()` as soon as `->searchable()`, `->multiple()` or
-`->withTags()` is set. Same native select, same templates under the `dropdown` name, plus:
 
 | Markup | Meaning |
 |---|---|
@@ -533,9 +519,16 @@ The advanced select: rendered by the same `Bleet::select()` as soon as `->search
 | `data-dropdown-disabled="classes"` on the item template | the classes of an item whose option is disabled |
 | `<template data-dropdown="count">` | the button text when several options are selected without tags, `{count}` being their number (`->selectedCountText('{count} selected')`); without it, the number alone |
 
-Behavior, besides `bleet-select`:
+Behavior:
 
-- Multiple: a click toggles the option and the panel stays open; single: a click selects the option and closes it.
+- The items are cloned from `item-template` for each option, and from `group-template` for each non empty
+  `<optgroup>`; they are rebuilt when the options of the native select change, inside an `<optgroup>` too.
+- A value set on the native select by the page is shown as soon as a `change` event is dispatched on it.
+- The selected items and their `item-check` get their data-dropdown-show classes, the others their
+  data-dropdown-hide classes.
+- The button opens the panel (`hidden` removed, focus trapped; Escape or a click outside closes it).
+- A choice dispatches a bubbling `change` on the native select. Multiple: a click toggles the option and the panel
+  stays open; single: a click selects the option and closes it.
 - A disabled `<option>` gives a disabled item (`aria-disabled`, data-dropdown-disabled classes) that cannot be
   chosen.
 - The search filters the items on their text (`hidden` attribute), hides the groups left without visible item,

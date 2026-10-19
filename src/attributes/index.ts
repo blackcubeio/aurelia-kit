@@ -1,7 +1,6 @@
 export { BleetBurgerCustomAttribute } from './burger';
 export { BleetMenuCustomAttribute } from './menu';
 export { BleetBadgeCustomAttribute } from './badge';
-export { BleetSelectCustomAttribute } from './select';
 export { BleetDropdownCustomAttribute } from './dropdown';
 export { BleetPasswordCustomAttribute } from './password';
 export { BleetTabsCustomAttribute } from './tabs';
