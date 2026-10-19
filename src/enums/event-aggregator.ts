@@ -132,7 +132,7 @@ export enum UiIcon {
 }
 
 /**
- * Actions primaires dialog (mutuellement exclusives)
+ * Primary actions of a dialog response (mutually exclusive)
  */
 export enum DialogAction {
     Keep = 'keep',
