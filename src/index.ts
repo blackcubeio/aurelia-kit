@@ -51,7 +51,8 @@ import {
     AjaxifyAction,
     AjaxifyTriggerMode,
     PopoverAction,
-    PopoverStatus
+    PopoverStatus,
+    UploadAction
 } from './enums/event-aggregator';
 
 import type { IDialogResponse } from './interfaces/dialog';
@@ -71,7 +72,8 @@ import type {
     IProfileStatus,
     IAjaxify,
     IPopover,
-    IPopoverStatus
+    IPopoverStatus,
+    IUpload
 } from './interfaces/event-aggregator';
 
 export {
@@ -107,6 +109,7 @@ export {
     AjaxifyTriggerMode,
     PopoverAction,
     PopoverStatus,
+    UploadAction,
     ToasterStatus,
     MenuAction,
     MenuStatus,
@@ -139,6 +142,7 @@ export type {
     IAjaxify,
     IPopover,
     IPopoverStatus,
+    IUpload,
     StateName
 };
 const DefaultComponents: IRegistry[] = [

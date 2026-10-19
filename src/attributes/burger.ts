@@ -2,6 +2,9 @@ import {customAttribute, IEventAggregator, ILogger, INode, resolve} from "aureli
 import {Channels, MenuAction} from '../enums/event-aggregator';
 import {IMenu} from '../interfaces/event-aggregator';
 
+/**
+ * Burger button of the Header widget: a click publishes MenuAction.Open on Channels.Menu.
+ */
 @customAttribute('bleet-burger')
 export class BleetBurgerCustomAttribute
 {
@@ -21,9 +24,9 @@ export class BleetBurgerCustomAttribute
 
     }
 
-    public detached()
+    public detaching()
     {
-        this.logger.trace('detached');
+        this.logger.trace('detaching');
         this.element.removeEventListener('click', this.onClickButton);
     }
 

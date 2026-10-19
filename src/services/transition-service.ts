@@ -15,7 +15,7 @@ export class TransitionService
     }
 
     public run(element: HTMLElement, before: TransitionCallback, after?: TransitionCallback) {
-        let securityTimeout: any = undefined;
+        let securityTimeout: number | undefined = undefined;
         const endTransition = (evt: TransitionEvent) => {
             if (securityTimeout !== undefined) {
                 this.p.clearTimeout(securityTimeout);

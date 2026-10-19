@@ -2,6 +2,10 @@ import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} fr
 import {BadgeAction, Channels} from '../enums/event-aggregator';
 import {IBadge} from '../interfaces/event-aggregator';
 
+/**
+ * Removable badge: a click on [data-badge=remove] publishes BadgeAction.Remove with the badge id on Channels.Badge,
+ * then removes the element.
+ */
 @customAttribute({ name: 'bleet-badge', defaultProperty: 'id' })
 export class BleetBadgeCustomAttribute
 {
@@ -23,9 +27,9 @@ export class BleetBadgeCustomAttribute
 
     }
 
-    public detached()
+    public detaching()
     {
-        this.logger.trace('detached');
+        this.logger.trace('detaching');
         this.closeButton?.removeEventListener('click', this.onClickRemove);
     }
 

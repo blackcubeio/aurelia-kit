@@ -8,8 +8,9 @@ import {setState} from '../utils/state-classes';
 /**
  * Side menu rendered by the PHP Sidebar widget: opened and closed through Channels.Menu with
  * the data-menu-show / data-menu-hide classes of the element; [data-menu=toggle-button-ID]
- * shows or hides [data-menu=toggle-list-ID] (hidden attribute) and sets the data-menu-show /
- * data-menu-hide classes of its svg[data-menu=icon]. The open sublists are kept in storage.
+ * shows or hides [data-menu=toggle-list-ID] (hidden attribute, accordion: opening one closes the others) and sets
+ * the data-menu-show / data-menu-hide classes of its svg[data-menu=icon]. The open sublists are kept in storage; a
+ * button added after attaching is linked on its first click.
  */
 @customAttribute('bleet-menu')
 export class BleetMenuCustomAttribute
@@ -112,51 +113,58 @@ export class BleetMenuCustomAttribute
     private initMenuButtons() {
         this.logger.trace('initMenu');
         this.toggleButtons?.forEach((btn: HTMLButtonElement) => {
-            if (!this.sublists.has(btn)) {
-                const id = btn.dataset.menu?.replace('toggle-button-', '');
-                const isOpen = this.storageService.load(`toggle-list-${id}`, false);
-                const list = this.element.querySelector(`[data-menu="toggle-list-${id}"]`) as HTMLUListElement;
-                const svg = btn.querySelector('svg[data-menu=icon]') as HTMLElement;
+            this.initButton(btn);
+        });
+    }
+
+    /**
+     * Links a toggle button to its list and restores the stored state; called at attaching for the buttons present,
+     * and on the first click for a button added to the menu afterwards.
+     */
+    private initButton(btn: HTMLButtonElement) {
+        if (this.sublists.has(btn) === false) {
+            const id = btn.dataset.menu?.replace('toggle-button-', '');
+            const list = this.element.querySelector(`[data-menu="toggle-list-${id}"]`) as HTMLElement | null;
+            const svg = btn.querySelector('svg[data-menu=icon]') as HTMLElement | null;
+            if (list !== null && svg !== null) {
                 this.sublists.set(btn, {list, svg});
-                if (!isOpen) {
-                    setState(svg, 'menu', 'hide');
-                    list.hidden = true;
-                    btn.ariaExpanded = 'false';
-                } else {
-                    setState(svg, 'menu', 'show');
-                    list.hidden = false;
-                    btn.ariaExpanded = 'true';
-                }
+                this.setSublist(btn, this.storageService.load(`toggle-list-${id}`, false) === true);
+            }
+        }
+    }
+
+    /**
+     * Accordion: opening a list closes the other ones.
+     */
+    private toggleButton(btn: HTMLButtonElement) {
+        this.initButton(btn);
+        const sublist = this.sublists.get(btn);
+        if (sublist !== undefined) {
+            const open = sublist.list.hidden === true;
+            if (open === true) {
+                this.closeOtherButtons(btn);
+            }
+            this.setSublist(btn, open);
+        }
+    }
+
+    private closeOtherButtons(except: HTMLButtonElement) {
+        this.sublists.forEach((value, key) => {
+            if (key !== except) {
+                this.setSublist(key, false);
             }
         });
     }
 
-    private toggleButton(btn: HTMLButtonElement) {
-        if (this.sublists.has(btn)) {
-            const sublist = this.sublists.get(btn);
+    private setSublist(btn: HTMLButtonElement, open: boolean) {
+        const sublist = this.sublists.get(btn);
+        if (sublist !== undefined) {
             const id = btn.dataset.menu?.replace('toggle-button-', '');
-            if (sublist !== undefined && sublist.list.hidden) {
-                sublist.list.hidden = false;
-                setState(sublist.svg, 'menu', 'show');
-                btn.ariaExpanded = 'true';
-                this.storageService.save(`toggle-list-${id}`, true);
-            } else if (sublist !== undefined) {
-                sublist.list.hidden = true;
-                setState(sublist.svg, 'menu', 'hide');
-                btn.ariaExpanded = 'false';
-                this.storageService.save(`toggle-list-${id}`, false);
-            }
+            sublist.list.hidden = open === false;
+            setState(sublist.svg, 'menu', open === true ? 'show' : 'hide');
+            btn.ariaExpanded = open === true ? 'true' : 'false';
+            this.storageService.save(`toggle-list-${id}`, open);
         }
-    }
-    private closeOtherButtons(except: HTMLButtonElement) {
-        this.sublists.forEach((value, key) => {
-            if (key !== except) {
-                const id = key.dataset.menu?.replace('toggle-button-', '');
-                this.storageService.save(`toggle-list-${id}`, false);
-                value.list.hidden = true;
-                setState(value.svg, 'menu', 'hide');
-            }
-        });
     }
     private onMenuEvent = (data: IMenu) => {
         this.logger.trace('onMenuEvent', data);
@@ -168,6 +176,11 @@ export class BleetMenuCustomAttribute
             this.open();
         } else if (data.action === MenuAction.Toggle) {
             this.logger.trace('Menu Toggle action received');
+            if (this.isOpen === true) {
+                this.close();
+            } else {
+                this.open();
+            }
         }
     }
     private onOverlayStatus = (data: IOverlayStatus) => {

@@ -2,6 +2,9 @@ import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} fr
 import {Channels, ToasterAction, UiColor, UiToastIcon} from '../enums/event-aggregator';
 import {IToaster} from '../interfaces/event-aggregator';
 
+/**
+ * Click on the element: publishes one toast (id, color, icon, title, content, duration) on Channels.Toaster.
+ */
 @customAttribute({ name: 'bleet-toaster-trigger', defaultProperty: 'id' })
 export class BleetToasterTriggerCustomAttribute {
 
@@ -30,9 +33,9 @@ export class BleetToasterTriggerCustomAttribute {
         this.element.addEventListener('click', this.onClick);
     }
 
-    public detached()
+    public detaching()
     {
-        this.logger.trace('detached');
+        this.logger.trace('detaching');
         this.element.removeEventListener('click', this.onClick);
     }
 

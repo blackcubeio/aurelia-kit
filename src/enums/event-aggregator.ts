@@ -13,6 +13,13 @@ export enum Channels {
     Ajaxify = 'bleet:ajaxify',
     Popover = 'bleet:popover',
     PopoverStatus = 'bleet:popover:status',
+    Upload = 'bleet:upload',
+}
+/**
+ * Upload actions, handled by the upload bridges (@blackcube/aurelia-bridge-resumablejs)
+ */
+export enum UploadAction {
+    Reset = 'reset',
 }
 export enum OverlayAction {
     Open = 'open',
@@ -125,7 +132,7 @@ export enum UiIcon {
 }
 
 /**
- * Actions primaires dialog (mutuellement exclusives)
+ * Primary actions of a dialog response (mutually exclusive)
  */
 export enum DialogAction {
     Keep = 'keep',

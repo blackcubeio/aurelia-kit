@@ -14,6 +14,8 @@ interface IToastEntry {
  * Toast container: clones the toast template of the requested color
  * (template[data-toaster=color]) and the icon template of the requested icon
  * (template[data-toaster=icon-name]), both rendered by the PHP Toaster widget.
+ * When the container is a manual popover (popover="manual"), it is shown again on each toast so that it passes over
+ * a dialog opened by showModal() (top layer), and hidden once the last toast is gone.
  */
 @customAttribute('bleet-toaster')
 export class BleetToasterCustomAttribute {
@@ -102,6 +104,7 @@ export class BleetToasterCustomAttribute {
             const entry: IToastEntry = { element: toastElement, closing: false };
             this.toasts.set(toast.id, entry);
             this.element.appendChild(toastElement);
+            this.raise();
             this.logger.debug(`Toast added with ID: ${toast.id}`);
 
             this.transitionService.run(toastElement, (element: HTMLElement) => {
@@ -128,8 +131,31 @@ export class BleetToasterCustomAttribute {
             }, (element: HTMLElement) => {
                 element.remove();
                 this.toasts.delete(id);
+                if (this.toasts.size === 0) {
+                    this.lower();
+                }
                 this.logger.debug(`Toast removed with ID: ${id}`);
             });
+        }
+    }
+
+    /**
+     * Popover container: shown again when it already was, so that it passes over what opened since.
+     */
+    private raise(): void
+    {
+        if (this.element.hasAttribute('popover') === true) {
+            if (this.element.matches(':popover-open') === true) {
+                this.element.hidePopover();
+            }
+            this.element.showPopover();
+        }
+    }
+
+    private lower(): void
+    {
+        if (this.element.hasAttribute('popover') === true && this.element.matches(':popover-open') === true) {
+            this.element.hidePopover();
         }
     }
 }

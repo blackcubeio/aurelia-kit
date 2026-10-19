@@ -1,6 +1,9 @@
 import {customAttribute, ILogger, INode, IPlatform, resolve} from "aurelia";
 
-
+/**
+ * Pager rendered by the PHP Pager widget: changing [data-pager=select] clicks the [data-pager=page-N] link of the
+ * chosen page.
+ */
 @customAttribute('bleet-pager')
 export class BleetPagerCustomAttribute {
 
@@ -25,9 +28,9 @@ export class BleetPagerCustomAttribute {
         this.select?.addEventListener('change', this.onChangeSelect);
     }
 
-    public detached()
+    public detaching()
     {
-        this.logger.trace('detached');
+        this.logger.trace('detaching');
         this.select?.removeEventListener('change', this.onChangeSelect);
     }
 

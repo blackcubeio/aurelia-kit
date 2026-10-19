@@ -3,6 +3,10 @@ import {DI, ILogger, IPlatform, resolve} from "aurelia";
 export interface ITrapFocusService extends TrapFocusService { }
 export const ITrapFocusService = /*@__PURE__*/DI.createInterface<ITrapFocusService>('ITrapFocusService', (x) => x.transient(TrapFocusService));
 
+/**
+ * Keeps the focus inside a panel (dropdown, select, profile menu): Tab / Shift+Tab loop, arrows move, Escape and a
+ * click outside stop it. Elements hidden inside the panel are not focusable.
+ */
 export class TrapFocusService
 {
 
@@ -32,10 +36,24 @@ export class TrapFocusService
             const isDisabled = element.hasAttribute('disabled');
             const isAriaHidden = (element.getAttribute('aria-hidden') === 'true');
             const isNotTabbable = (element.getAttribute('tabindex') === '-1');
-            if (isDisabled === false && isAriaHidden === false && isNotTabbable === false) {
+            if (isDisabled === false && isAriaHidden === false && isNotTabbable === false && this.isHiddenInTarget(element) === false) {
                 this.focusableElements.push(element as HTMLElement);
             }
         });
+    }
+
+    /**
+     * Element hidden (hidden attribute or display: none) by itself or by an ancestor inside the target; the target's
+     * own state is not looked at, it is shown right after start().
+     */
+    private isHiddenInTarget(element: Element): boolean {
+        let hidden = false;
+        let current: Element | null = element;
+        while (hidden === false && current !== null && current !== this.target) {
+            hidden = (current as HTMLElement).hidden === true || this.p.window.getComputedStyle(current).display === 'none';
+            current = current.parentElement;
+        }
+        return hidden;
     }
 
     public start(opener: HTMLElement, target: HTMLElement, globalElement: HTMLElement, startCallback?: Function, stopCallback?: Function, initialFocusElement?: HTMLElement) {
@@ -71,39 +89,26 @@ export class TrapFocusService
         return Promise.resolve();
 
     }
+    /**
+     * Stops the trap: the stop callback may return a value or a Promise; the opener gets the focus back and the
+     * state is cleaned in every case, a rejected callback rejects the returned Promise.
+     */
     public stop() {
         this.logger.trace('stop');
         return new Promise((resolve, reject) => {
-
             if (this.started) {
                 this.logger.trace('stop: remove keydown listener');
                 this.target?.removeEventListener('keydown', this.onKeyDown);
                 this.p.document.removeEventListener('click', this.onClickOutside);
-
-                if(this.stopCallback) {
-                    const promise = this.stopCallback();
-                    if (promise && promise instanceof Promise) {
-                        this.p.requestAnimationFrame(() => {
-                            this.opener?.focus()
-                            this.cleanup();
-                            promise.then((res) => {
-                                return resolve(res);
-                            });
-                        });
-                        return;
-                    }
-                    return resolve(void 0);
-                }
-
+                const stopped = Promise.resolve(this.stopCallback !== null ? this.stopCallback() : undefined);
                 this.p.requestAnimationFrame(() => {
-                    this.opener?.focus()
+                    this.opener?.focus();
                     this.cleanup();
-                    return resolve(void 0);
+                    stopped.then(resolve, reject);
                 });
-                return;
+            } else {
+                reject('TrapFocusService: not started');
             }
-
-            return reject('TrapFocusService: not started');
         });
     }
     private cleanup() {

@@ -3,6 +3,9 @@ import {DI, ILogger, IPlatform, resolve} from "aurelia";
 export interface IStorageService extends StorageService { }
 export const IStorageService = /*@__PURE__*/DI.createInterface<IStorageService>('IStorageService', (x) => x.singleton(StorageService));
 
+/**
+ * JSON values in localStorage (open sublists of the menu, application settings).
+ */
 export class StorageService
 {
     public constructor(
@@ -12,17 +15,26 @@ export class StorageService
         this.logger.trace('constructor')
     }
 
-    public load(key: string, def: any = null): any
+    /**
+     * Value stored under key, or def when there is none; an unreadable value is removed and gives def.
+     */
+    public load(key: string, def: unknown = null): unknown
     {
         this.logger.trace('load', key);
+        let result = def;
         const value = localStorage.getItem(key);
-        if (value === null) {
-            return def;
+        if (value !== null) {
+            try {
+                result = JSON.parse(value);
+            } catch (error) {
+                this.logger.warn('load: unreadable value removed', key, error);
+                localStorage.removeItem(key);
+            }
         }
-        return JSON.parse(value);
+        return result;
     }
 
-    public save(key: string, value: any): void
+    public save(key: string, value: unknown): void
     {
         this.logger.trace('save', key, value);
         localStorage.setItem(key, JSON.stringify(value));
