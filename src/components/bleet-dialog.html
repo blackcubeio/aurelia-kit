@@ -1,0 +1,8 @@
+<template>
+    <dialog ref="dialogElement" class.bind="dialogClass">
+        <au-slot name="loader" if.bind="loading"><progress></progress></au-slot>
+        <template else>
+            <au-compose if.bind="contentView" template.bind="contentView"></au-compose>
+        </template>
+    </dialog>
+</template>
