@@ -545,6 +545,15 @@ Behavior, besides `bleet-select`:
   is selected, the `count` template text beyond.
 - The panel does not open while the native select is disabled.
 
+## Upload channel
+
+`Channels.Upload` carries `IUpload` (`{ action: UploadAction.Reset, id?: string }`) for the upload bridges
+(`@blackcube/aurelia-bridge-resumablejs`): `Reset` empties the upload whose `id` is given, every upload without id.
+
+```typescript
+resolve(IEventAggregator).publish(Channels.Upload, <IUpload>{ action: UploadAction.Reset, id: 'document-file' });
+```
+
 ## Exports
 
 Attributes: `BleetToasterCustomAttribute`, `BleetToastCustomAttribute`, `BleetToasterTriggerCustomAttribute`,
