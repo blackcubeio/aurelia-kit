@@ -1,0 +1,130 @@
+import { bindable, IDisposable, IEventAggregator, INode, IPlatform, resolve } from 'aurelia';
+import { Channels, ModalAction, ModalStatus, OverlayAction } from '../../enums/event-aggregator';
+import { IModal, IModalStatus, IOverlay } from '../../interfaces/event-aggregator';
+import { ITransitionService } from '../../services/transition-service';
+import { setState } from '../../utils/state-classes';
+
+/**
+ * The fundamentals of a dialog (modal, drawer…), without markup: the element that extends it gives its template — a
+ * <dialog ref="dialogElement"> — and its state classes on its host (data-dialog-show, data-dialog-hide; on the root
+ * <template> of its template, which Aurelia carries to the host). Opened and closed on Channels.Modal by its id, it
+ * runs the transitions, shows the overlay and says its status on Channels.ModalStatus. Every closing goes through
+ * close() — Escape and any [data-dialog="close"] included —, so that the hide transition runs; an Open received while
+ * the dialog is closing cancels the closing. The title and the color of the opening are kept for the template.
+ */
+export abstract class AbstractDialog {
+    @bindable id: string = '';
+
+    public title: string = '';
+    public color: string = '';
+
+    protected dialogElement!: HTMLDialogElement;
+    private disposable?: IDisposable;
+    private closing: boolean = false;
+
+    public constructor(
+        protected readonly element: HTMLElement = resolve(INode) as HTMLElement,
+        protected readonly ea: IEventAggregator = resolve(IEventAggregator),
+        protected readonly p: IPlatform = resolve(IPlatform),
+        private readonly transitionService: ITransitionService = resolve(ITransitionService),
+    ) {}
+
+    public attached(): void {
+        this.disposable = this.ea.subscribe(Channels.Modal, this.onModalEvent);
+        this.dialogElement.addEventListener('cancel', this.onCancelEvent);
+        this.dialogElement.addEventListener('click', this.onDialogClick);
+    }
+
+    public detaching(): void {
+        this.dialogElement.removeEventListener('cancel', this.onCancelEvent);
+        this.dialogElement.removeEventListener('click', this.onDialogClick);
+        this.disposable?.dispose();
+    }
+
+    /** Opening: the title and the color of the opening kept for the template. */
+    protected show(data: IModal): void {
+        this.title = data.title ?? '';
+        this.color = data.color ?? '';
+        this.open();
+    }
+
+    /** What the dialog clears once closed, beyond its title and its color. */
+    protected clear(): void {
+    }
+
+    protected close(): void {
+        this.closing = true;
+        this.transitionService.run(this.dialogElement, (element) => {
+            if (this.closing === true) {
+                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closing, id: this.id });
+                this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Close });
+                setState(element, 'dialog', 'hide', this.element);
+            }
+        }, (element) => {
+            if (this.closing === true) {
+                this.closing = false;
+                (element as HTMLDialogElement).close();
+                this.title = '';
+                this.color = '';
+                this.clear();
+                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
+            }
+        });
+    }
+
+    private open(): void {
+        this.closing = false;
+        this.transitionService.run(this.dialogElement, (element) => {
+            this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Open });
+            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Opening, id: this.id });
+            (element as HTMLDialogElement).showModal();
+            this.p.requestAnimationFrame(() => {
+                setState(element, 'dialog', 'show', this.element);
+            });
+        }, () => {
+            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Opened, id: this.id });
+        });
+    }
+
+    private onModalEvent = (data: IModal): void => {
+        if (this.id !== '' && data.id === this.id) {
+            const isOpen = this.dialogElement.open === true && this.closing === false;
+            if (data.action === ModalAction.Open && isOpen === false) {
+                this.show(data);
+            } else if (data.action === ModalAction.Close && isOpen === true) {
+                this.close();
+            } else if (data.action === ModalAction.Toggle) {
+                if (isOpen === true) {
+                    this.close();
+                } else {
+                    this.show(data);
+                }
+            }
+        }
+    }
+
+    /**
+     * Escape: the browser would close the dialog at once, the hide transition runs instead. A cancel bubbling from
+     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (bleet-dropdown,
+     * bleet-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
+     */
+    private onCancelEvent = (event: Event): void => {
+        if (event.target === this.dialogElement) {
+            const menu = this.dialogElement.querySelector<HTMLElement>('[aria-expanded="true"]');
+            event.preventDefault();
+            if (menu === null) {
+                this.close();
+            } else {
+                menu.click();
+            }
+        }
+    }
+
+    private onDialogClick = (event: MouseEvent): void => {
+        const target = event.target as HTMLElement;
+        if (target.closest('[data-dialog="close"]')) {
+            event.preventDefault();
+            this.close();
+        }
+    }
+}
