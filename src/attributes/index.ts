@@ -15,3 +15,4 @@ export { BleetPopoverTriggerCustomAttribute } from './popover-trigger';
 export { BleetToasterCustomAttribute } from './toaster';
 export { BleetToastCustomAttribute } from './toast';
 export { BleetOverlayCustomAttribute } from './overlay';
+export { BleetFocusCustomAttribute } from './focus';

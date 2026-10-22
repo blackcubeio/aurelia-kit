@@ -22,7 +22,8 @@ import {
     BleetPopoverTriggerCustomAttribute,
     BleetToasterCustomAttribute,
     BleetToastCustomAttribute,
-    BleetOverlayCustomAttribute
+    BleetOverlayCustomAttribute,
+    BleetFocusCustomAttribute
 } from './attributes';
 
 import {
@@ -93,6 +94,7 @@ export {
     BleetToasterCustomAttribute,
     BleetToastCustomAttribute,
     BleetOverlayCustomAttribute,
+    BleetFocusCustomAttribute,
     BleetAjaxify,
     BleetDialog,
     Channels,
@@ -161,6 +163,7 @@ const DefaultComponents: IRegistry[] = [
     BleetToasterCustomAttribute as unknown as IRegistry,
     BleetToastCustomAttribute as unknown as IRegistry,
     BleetOverlayCustomAttribute as unknown as IRegistry,
+    BleetFocusCustomAttribute as unknown as IRegistry,
     BleetAjaxify as unknown as IRegistry,
     BleetDialog as unknown as IRegistry
 ];

@@ -538,6 +538,17 @@ Behavior:
   is selected, the `count` template text beyond.
 - The panel does not open while the native select is disabled.
 
+### `bleet-focus`
+
+An element that takes the focus as it appears — a field or a message shown later (a condition of the page, a fragment
+loaded by ajaxify):
+
+```html
+<input bleet-focus …>
+```
+
+When attached, the element is focused on the next frame; the browser brings it into view.
+
 ## Upload channel
 
 `Channels.Upload` carries `IUpload` (`{ action: UploadAction.Reset, id?: string }`) for the upload bridges
