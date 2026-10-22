@@ -1,8 +1,9 @@
 import {customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
-import {Channels, ToasterAction, UiColor, UiToastIcon} from '../enums/event-aggregator';
-import {IToast, IToaster} from '../interfaces/event-aggregator';
+import {Channels, ToasterAction} from '../enums/event-aggregator';
+import {IToaster} from '../interfaces/event-aggregator';
 import {ITransitionService} from '../services/transition-service';
 import {setState} from '../utils/state-classes';
+import {buildToast, IToastWithDefaults, lowerPopover, raisePopover} from '../utils/toaster';
 
 interface IToastEntry {
     element: HTMLElement;
@@ -53,14 +54,7 @@ export class BleetToasterCustomAttribute {
     private onToasterEvent = (data: IToaster) => {
         this.logger.trace('onToasterEvent', data);
         if (data.action === ToasterAction.Add && data.toast) {
-            const toast: IToast = {
-                id: data.toast.id || `toast-${Math.random().toString(36).substring(2, 15)}`,
-                color: data.toast.color || UiColor.Info,
-                icon: data.toast.icon || UiToastIcon.Info,
-                duration: data.toast.duration || 0,
-                title: data.toast.title,
-                content: data.toast.content,
-            };
+            const toast = buildToast(data.toast);
             if (!this.toasts.has(toast.id)) {
                 this.add(toast);
             }
@@ -69,7 +63,7 @@ export class BleetToasterCustomAttribute {
         }
     }
 
-    private add(toast: IToast)
+    private add(toast: IToastWithDefaults)
     {
         const template = this.element.querySelector(`template[data-toaster="${toast.color}"]`) as HTMLTemplateElement | null;
         if (template === null) {
@@ -104,7 +98,7 @@ export class BleetToasterCustomAttribute {
             const entry: IToastEntry = { element: toastElement, closing: false };
             this.toasts.set(toast.id, entry);
             this.element.appendChild(toastElement);
-            this.raise();
+            raisePopover(this.element);
             this.logger.debug(`Toast added with ID: ${toast.id}`);
 
             this.transitionService.run(toastElement, (element: HTMLElement) => {
@@ -132,30 +126,10 @@ export class BleetToasterCustomAttribute {
                 element.remove();
                 this.toasts.delete(id);
                 if (this.toasts.size === 0) {
-                    this.lower();
+                    lowerPopover(this.element);
                 }
                 this.logger.debug(`Toast removed with ID: ${id}`);
             });
-        }
-    }
-
-    /**
-     * Popover container: shown again when it already was, so that it passes over what opened since.
-     */
-    private raise(): void
-    {
-        if (this.element.hasAttribute('popover') === true) {
-            if (this.element.matches(':popover-open') === true) {
-                this.element.hidePopover();
-            }
-            this.element.showPopover();
-        }
-    }
-
-    private lower(): void
-    {
-        if (this.element.hasAttribute('popover') === true && this.element.matches(':popover-open') === true) {
-            this.element.hidePopover();
         }
     }
 }
