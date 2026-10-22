@@ -62,7 +62,9 @@ export class BleetMenuCustomAttribute
         this.element.removeEventListener('click', this.onClickToggleButtons)
         this.element.removeEventListener('click', this.onClickLink);
         if (this.isOpen === true) {
-            this.trapFocusService.stop();
+            this.trapFocusService.stop().catch((error: unknown) => {
+                this.logger.trace('detaching: no trap to stop', error);
+            });
         }
         this.disposableOverlay?.dispose();
         this.disposable?.dispose();
@@ -74,16 +76,16 @@ export class BleetMenuCustomAttribute
     }
 
     /**
-     * The focus is trapped from what has it (the burger): it goes back there once the menu is closed. The trap's
-     * "outside" is the page: the click that opens the menu — outside the menu — would close it at once; the overlay,
-     * which covers the outside, closes it on a click.
+     * The focus is trapped from what has it (the burger): it goes back there once the menu is closed. The trap starts
+     * once the show classes are set — the menu must be visible to take the focus. Its "outside" is the page: the
+     * click that opens the menu — outside the menu — would close it at once; the overlay, which covers the outside,
+     * closes it on a click.
      */
     private open(fromOverlay: boolean = false) {
         if (!this.isOpen) {
             this.logger.trace('open');
             this.isOpen = true;
             const opener = this.p.document.activeElement as HTMLElement;
-            this.trapFocusService.start(opener, this.element, this.p.document.body, undefined, this.onStopTrapFocus, this.closeButton);
             this.transitionService.run(this.element, (element: HTMLElement) => {
                 if (!fromOverlay) {
                     this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Open});
@@ -92,6 +94,9 @@ export class BleetMenuCustomAttribute
                 setState(element, 'menu', 'show');
                 setState(this.p.document.body, 'menu-page', 'show', element);
                 element.ariaHidden = 'false';
+                if (this.isOpen === true) {
+                    this.trapFocusService.start(opener, element, this.p.document.body, undefined, this.onStopTrapFocus, this.closeButton);
+                }
             }, (element: HTMLElement) => {
                 this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opened});
             });
@@ -99,13 +104,17 @@ export class BleetMenuCustomAttribute
     }
 
     /**
-     * Every close stops the focus trap, which hides the menu (onStopTrapFocus): Escape stops it too.
+     * Every close stops the focus trap, which hides the menu (onStopTrapFocus): Escape stops it too. Closed in the
+     * frame it opens, the trap is not started yet: the menu is hidden at once.
      */
     private close(fromOverlay: boolean = false) {
         if (this.isOpen) {
             this.logger.trace('close');
             this.closingFromOverlay = fromOverlay;
-            this.trapFocusService.stop();
+            this.trapFocusService.stop().catch((error: unknown) => {
+                this.logger.trace('close: no trap started', error);
+                this.hide();
+            });
         }
     }
 
