@@ -1,5 +1,5 @@
 import {
-    UiColor,
+    UiLevel,
     ModalAction,
     OverlayAction,
     ToasterAction,
@@ -20,7 +20,6 @@ export interface IModal {
     id?: string;
     url?: string;
     title?: string;
-    color?: string;
     content?: string;
 }
 export interface IModalStatus {
@@ -40,7 +39,7 @@ export interface IToasterStatus {
 export interface IToast {
     id?: string;
     icon?: UiToastIcon;
-    color: UiColor;
+    level: UiLevel;
     title?: string;
     content: string;
     duration?: number;

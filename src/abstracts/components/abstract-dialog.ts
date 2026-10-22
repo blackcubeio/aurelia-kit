@@ -10,13 +10,12 @@ import { setState } from '../../utils/state-classes';
  * <template> of its template, which Aurelia carries to the host). Opened and closed on Channels.Modal by its id, it
  * runs the transitions, shows the overlay and says its status on Channels.ModalStatus. Every closing goes through
  * close() — Escape and any [data-dialog="close"] included —, so that the hide transition runs; an Open received while
- * the dialog is closing cancels the closing. The title and the color of the opening are kept for the template.
+ * the dialog is closing cancels the closing. The title of the opening is kept for the template.
  */
 export abstract class AbstractDialog {
     @bindable id: string = '';
 
     public title: string = '';
-    public color: string = '';
 
     protected dialogElement!: HTMLDialogElement;
     private disposable?: IDisposable;
@@ -41,14 +40,13 @@ export abstract class AbstractDialog {
         this.disposable?.dispose();
     }
 
-    /** Opening: the title and the color of the opening kept for the template. */
+    /** Opening: the title of the opening kept for the template. */
     protected show(data: IModal): void {
         this.title = data.title ?? '';
-        this.color = data.color ?? '';
         this.open();
     }
 
-    /** What the dialog clears once closed, beyond its title and its color. */
+    /** What the dialog clears once closed, beyond its title. */
     protected clear(): void {
     }
 
@@ -65,7 +63,6 @@ export abstract class AbstractDialog {
                 this.closing = false;
                 (element as HTMLDialogElement).close();
                 this.title = '';
-                this.color = '';
                 this.clear();
                 this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
             }

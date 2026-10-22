@@ -12,8 +12,8 @@ interface IToastEntry {
 }
 
 /**
- * Toast container: clones the toast template of the requested color
- * (template[data-toaster=color]) and the icon template of the requested icon
+ * Toast container: clones the toast template of the requested level
+ * (template[data-toaster=level]) and the icon template of the requested icon
  * (template[data-toaster=icon-name]), both rendered by the PHP Toaster widget.
  * When the container is a manual popover (popover="manual"), it is shown again on each toast so that it passes over
  * a dialog opened by showModal() (top layer), and hidden once the last toast is gone.
@@ -65,9 +65,9 @@ export class BleetToasterCustomAttribute {
 
     private add(toast: IToastWithDefaults)
     {
-        const template = this.element.querySelector(`template[data-toaster="${toast.color}"]`) as HTMLTemplateElement | null;
+        const template = this.element.querySelector(`template[data-toaster="${toast.level}"]`) as HTMLTemplateElement | null;
         if (template === null) {
-            this.logger.warn(`No toast template for color ${toast.color}`);
+            this.logger.warn(`No toast template for level ${toast.level}`);
         } else {
             const fragment = template.content.cloneNode(true) as DocumentFragment;
             const toastElement = fragment.firstElementChild as HTMLElement;

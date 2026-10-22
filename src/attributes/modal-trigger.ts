@@ -11,7 +11,6 @@ export class BleetModalTriggerCustomAttribute {
 
     @bindable id: string = '';
     @bindable() url: string = '';
-    @bindable() color: string = 'primary';
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-modal-trigger'),
@@ -50,7 +49,6 @@ export class BleetModalTriggerCustomAttribute {
             action: ModalAction.Toggle,
             id: this.id,
             url: this.url,
-            color: this.color,
         });
     };
 

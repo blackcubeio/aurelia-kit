@@ -99,14 +99,14 @@ export enum PopoverStatus {
     Closed = 'closed',
 }
 
-export enum UiColor {
-    Primary = 'primary',
-    Secondary = 'secondary',
-    Success = 'success',
-    Danger = 'danger',
-    Warning = 'warning',
+/**
+ * Level of a toast: what it says, never how it looks — the markup gives the look of each level
+ */
+export enum UiLevel {
     Info = 'info',
-    Accent = 'accent',
+    Success = 'success',
+    Warning = 'warning',
+    Danger = 'danger',
 }
 export enum UiToastIcon {
     Info = 'information-circle',

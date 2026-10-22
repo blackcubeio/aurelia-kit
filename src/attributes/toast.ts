@@ -1,5 +1,5 @@
 import {bindable, customAttribute, IEventAggregator, ILogger, IPlatform, queueTask, resolve} from "aurelia";
-import {Channels, ToasterAction, UiColor, UiToastIcon} from '../enums/event-aggregator';
+import {Channels, ToasterAction, UiLevel, UiToastIcon} from '../enums/event-aggregator';
 import {IToaster} from '../interfaces/event-aggregator';
 
 /**
@@ -9,7 +9,7 @@ import {IToaster} from '../interfaces/event-aggregator';
 export class BleetToastCustomAttribute {
 
     @bindable id: string = '';
-    @bindable() public color: UiColor = UiColor.Info;
+    @bindable() public level: UiLevel = UiLevel.Info;
     @bindable() public icon: UiToastIcon = UiToastIcon.Info;
     @bindable() public title: string = '';
     @bindable() public content: string = '';
@@ -42,7 +42,7 @@ export class BleetToastCustomAttribute {
                     {
                         id: this.id,
                         duration: this.duration,
-                        color: this.color,
+                        level: this.level,
                         icon: this.icon,
                         title: this.title,
                         content: this.content

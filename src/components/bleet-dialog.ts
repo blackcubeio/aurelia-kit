@@ -1,5 +1,5 @@
 import { bindable, customElement, ILogger, resolve } from 'aurelia';
-import { Channels, DialogAction, ToasterAction, UiColor } from '../enums/event-aggregator';
+import { Channels, DialogAction, ToasterAction, UiLevel } from '../enums/event-aggregator';
 import { IModal, IToast, IToaster } from '../interfaces/event-aggregator';
 import { IDialogResponse } from '../interfaces/dialog';
 import { IApiService } from '@blackcube/aurelia-api';
@@ -9,7 +9,7 @@ import { AbstractDialog } from '../abstracts/components';
  * Dialog (modal, drawer…) rendered by the PHP Modal and Drawer widgets: the fundamentals of AbstractDialog, and the
  * server HTML. It holds no markup: the dialog classes come from data-dialog-class, the loader from the "loader" slot, and
  * everything else from the server HTML it loads, from the HTML given with the opening (content), or — opened with
- * neither — from its default slot, whose frame reads the title and the color of the opening on $host.
+ * neither — from its default slot, whose frame reads the title of the opening on $host.
  */
 @customElement('bleet-dialog')
 export class BleetDialog extends AbstractDialog {
@@ -138,7 +138,7 @@ export class BleetDialog extends AbstractDialog {
         if (content !== '') {
             this.ea.publish(Channels.Toaster, <IToaster>{
                 action: ToasterAction.Add,
-                toast: { color: UiColor.Danger, content } as IToast
+                toast: { level: UiLevel.Danger, content } as IToast
             });
         }
     }
