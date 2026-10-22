@@ -8,9 +8,10 @@ import { setState } from '../utils/state-classes';
 
 /**
  * Dialog (modal, drawer…) rendered by the PHP Modal and Drawer widgets. It holds no markup: the dialog classes come
- * from data-dialog-class, the loader from the "loader" slot, and everything else from the server HTML it loads.
- * Every closing goes through close() (Escape included), so that the hide transition runs; an Open received while
- * the dialog is closing cancels the closing.
+ * from data-dialog-class, the loader from the "loader" slot, and everything else from the server HTML it loads, from
+ * the HTML given with the opening (content), or — opened with neither (a SPA) — from its default slot, whose frame
+ * reads the title and the color of the opening on $host. Every closing goes through close() (Escape included), so
+ * that the hide transition runs; an Open received while the dialog is closing cancels the closing.
  */
 @customElement('bleet-dialog')
 export class BleetDialog {
@@ -18,6 +19,9 @@ export class BleetDialog {
     @bindable({ attribute: 'data-dialog-class' }) dialogClass: string = '';
     @bindable loadError: string = '';
     @bindable submitError: string = '';
+
+    public title: string = '';
+    public color: string = '';
 
     private dialogElement!: HTMLDialogElement;
     private disposable?: IDisposable;
@@ -59,16 +63,14 @@ export class BleetDialog {
         if (this.id && this.id !== '' && data.id === this.id) {
             const isOpen = this.dialogElement.open === true && this.closing === false;
             if (data.action === ModalAction.Open && isOpen === false) {
-                if (data.url) {
-                    this.loadFromUrl(data.url);
-                }
+                this.show(data);
             } else if (data.action === ModalAction.Close && isOpen === true) {
                 this.close();
             } else if (data.action === ModalAction.Toggle) {
                 if (isOpen === true) {
                     this.close();
-                } else if (data.url) {
-                    this.loadFromUrl(data.url);
+                } else {
+                    this.show(data);
                 }
             }
         }
@@ -76,12 +78,18 @@ export class BleetDialog {
 
     /**
      * Escape: the browser would close the dialog at once, the hide transition runs instead. A cancel bubbling from
-     * an <input type="file"> (file chooser dismissed) is not for the dialog.
+     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (bleet-dropdown,
+     * bleet-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
      */
     private onCancelEvent = (event: Event): void => {
         if (event.target === this.dialogElement) {
+            const menu = this.dialogElement.querySelector<HTMLElement>('[aria-expanded="true"]');
             event.preventDefault();
-            this.close();
+            if (menu === null) {
+                this.close();
+            } else {
+                menu.click();
+            }
         }
     }
 
@@ -94,11 +102,12 @@ export class BleetDialog {
     }
 
     /**
-     * A form of the dialog is posted by the element, unless it is marked data-dialog="native" (download, plain post).
+     * A form of the server HTML is posted by the element, unless it is marked data-dialog="native" (download, plain
+     * post). A form of the default slot belongs to the page that projects it.
      */
     private onFormSubmit = (event: SubmitEvent): void => {
         const form = (event.target as HTMLElement).closest('form');
-        if (form && form.getAttribute('data-dialog') !== 'native') {
+        if (form && this.contentView !== null && form.getAttribute('data-dialog') !== 'native') {
             event.preventDefault();
 
             const formData = new FormData(form);
@@ -120,6 +129,22 @@ export class BleetDialog {
                     this.logger.error('form submit failed', error);
                     this.publishError(this.submitError);
                 });
+        }
+    }
+
+    /**
+     * Opening: with a url, the server HTML is loaded; else, the content given with the opening is shown as the
+     * server HTML would be; else, the default slot. The title and the color of the opening are kept for the frame of
+     * the slot ($host).
+     */
+    private show(data: IModal): void {
+        this.title = data.title ?? '';
+        this.color = data.color ?? '';
+        if (data.url) {
+            this.loadFromUrl(data.url);
+        } else {
+            this.contentView = data.content ?? null;
+            this.open();
         }
     }
 
@@ -211,6 +236,8 @@ export class BleetDialog {
                 this.unbindDialogEvents();
                 this.contentView = null;
                 this.loading = false;
+                this.title = '';
+                this.color = '';
                 this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
             }
         });

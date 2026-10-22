@@ -101,6 +101,7 @@ sends. Its template holds no markup of its own:
     <au-slot name="loader" if.bind="loading"><progress></progress></au-slot>
     <template else>
         <au-compose if.bind="contentView" template.bind="contentView"></au-compose>
+        <au-slot else></au-slot>
     </template>
 </dialog>
 ```
@@ -140,12 +141,17 @@ Behavior:
 - `content` is the whole HTML of the dialog (frame, header, body, footer), rendered by the server; it becomes the
   view of the `au-compose`, so the `bleet-*` attributes it holds work. A response without `content` keeps the
   current view.
+- `Open` (or `Toggle` when closed) with a `content` and no `url`: that HTML is shown as the server's would be, without
+  request (the same view, its `bleet-*` attributes, its forms posted by the element) — a page that already holds the
+  HTML (a confirmation, a `<template>` of the page).
 - A `<form>` submitted inside the dialog is posted by the element (multipart, method from `_method` or the form,
   POST by default, with the clicked submit button `name` / `value`); its `IDialogResponse` is applied the same way.
 - A `<form>` marked `data-dialog="native"` is not intercepted: the browser submits it (download, plain post).
 - A click on an element inside `[data-dialog="close"]`, the Escape key, or a click on the overlay closes the dialog
   with the hide transition; closing empties the view. A `cancel` coming from an `<input type="file">` (file chooser
   dismissed) does not close it. An `Open` received while the dialog is closing cancels the closing.
+- Escape while a menu of the dialog is open (`[aria-expanded="true"]`: `bleet-dropdown`, `bleet-profile`) closes
+  that menu, not the dialog.
 - Statuses `Opening`, `Opened`, `Closing`, `Closed` (with the `id`) on `Channels.ModalStatus`.
 
 ```typescript
@@ -162,6 +168,28 @@ interface IDialogResponse {
 ```
 
 PHP side, `AureliaCommunication::dialogContent($content, $color)` builds the `content` / `color` part of it.
+
+**In a SPA**, the content is the application's: its frame and its view go in the default slot of `<bleet-dialog>`,
+written once in the shell, and the dialog is opened without `url`:
+
+```html
+<bleet-dialog id="drawer"
+              data-dialog-class="… translate-x-full"
+              data-dialog-show="translate-x-0"
+              data-dialog-hide="translate-x-full">
+    <header …>${$host.title} <button type="button" data-dialog="close">…</button></header>
+    <au-viewport name="drawer"></au-viewport>
+</bleet-dialog>
+```
+
+```typescript
+resolve(IEventAggregator).publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'Edit user', color: UiColor.Primary });
+```
+
+- `Open` (or `Toggle` when closed) with neither `url` nor `content` opens the dialog on its default slot; its `title`
+  and `color` are kept on the element for the frame (`$host.title`, `$host.color`) until it is closed.
+- A form of the default slot is not posted by the element: it belongs to the page that projects it.
+- `ModalStatus.Closed` with the `id` tells the page the dialog is closed (its route can be left).
 
 ## Ajaxify
 
