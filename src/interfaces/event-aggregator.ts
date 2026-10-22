@@ -19,6 +19,7 @@ export interface IModal {
     action: ModalAction;
     id?: string;
     url?: string;
+    title?: string;
     color?: string;
     content?: string;
 }
