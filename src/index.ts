@@ -30,8 +30,8 @@ import {
     BleetAjaxify,
     BleetDialog
 } from './components';
-import { AbstractDialog, AbstractDropdown, AbstractToaster } from './abstracts/components';
-import type { IDropdownGroup, IDropdownOption, IDropdownRow } from './abstracts/components';
+import { AbstractDialog, AbstractDropdown, AbstractPager, AbstractToaster, PagerEvent } from './abstracts/components';
+import type { IDropdownGroup, IDropdownOption, IDropdownRow, IPagerDetail } from './abstracts/components';
 
 import {
     Channels,
@@ -101,7 +101,9 @@ export {
     BleetDialog,
     AbstractDialog,
     AbstractDropdown,
+    AbstractPager,
     AbstractToaster,
+    PagerEvent,
     Channels,
     OverlayAction,
     OverlayStatus,
@@ -151,6 +153,7 @@ export type {
     IDropdownGroup,
     IDropdownOption,
     IDropdownRow,
+    IPagerDetail,
     StateName
 };
 const DefaultComponents: IRegistry[] = [

@@ -85,7 +85,8 @@ export interface IAjaxify {
     id?: string;
     url?: string;
     method?: string;
-    body?: unknown;
+    /** A form posted as multipart, or an object posted as JSON. */
+    body?: FormData | object;
 }
 export interface IAjaxifyResponse {
     element?: string;
