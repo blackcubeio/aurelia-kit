@@ -5,7 +5,9 @@ export const ITrapFocusService = /*@__PURE__*/DI.createInterface<ITrapFocusServi
 
 /**
  * Keeps the focus inside a panel (dropdown, select, profile menu): Tab / Shift+Tab loop, arrows move, Escape and a
- * click outside stop it. Elements hidden inside the panel are not focusable.
+ * click outside stop it. Elements hidden inside the panel are not focusable. The focusable elements are read again at
+ * each key — the panel may have changed since start(): rows filtered, rows rendered again — and a key moves from the
+ * element that has the focus, a click on a row included; without one, it moves from an end of the panel.
  */
 export class TrapFocusService
 {
@@ -124,55 +126,57 @@ export class TrapFocusService
         }
     }
 
-
+    /**
+     * The focusable elements as the panel is now, and the current one: the element that has the focus when it is one
+     * of them, else the last one focused by the trap — -1 when it is no longer there.
+     */
     private focusedElementIndex() : number {
-        let index = -1;
-        if (this.lastFocusedElement) {
-            index = this.focusableElements.indexOf(this.lastFocusedElement);
+        this.buildFocusableElements();
+        const active = this.p.document.activeElement as HTMLElement | null;
+        if (active !== null && this.focusableElements.includes(active) === true) {
+            this.lastFocusedElement = active;
         }
-        if (index === -1 && this.lastFocusedElement !== undefined) {
-            this.lastFocusedElement = null;
-        }
-        return index;
+        return this.lastFocusedElement === null ? -1 : this.focusableElements.indexOf(this.lastFocusedElement);
     }
-    private focusPreviousElement(loop = true): HTMLElement | null {
 
+    /**
+     * The previous element; from the first, the last when it loops; without a current one, the last.
+     */
+    private focusPreviousElement(loop = true): HTMLElement | null {
         const currentIndex = this.focusedElementIndex();
-        if (currentIndex === -1) {
-            return null;
-        }
-        let changed = false;
-        if (currentIndex === 0 && loop === true) {
-            this.lastFocusedElement = this.focusableElements[this.focusableElements.length - 1];
-            changed = true;
+        const lastIndex = this.focusableElements.length - 1;
+        let nextIndex = -1;
+        if (currentIndex === -1 || (currentIndex === 0 && loop === true)) {
+            nextIndex = lastIndex;
         } else if (currentIndex > 0) {
-            this.lastFocusedElement = this.focusableElements[currentIndex - 1];
-            changed = true;
+            nextIndex = currentIndex - 1;
         }
-        if (changed === true) {
-            this.p.requestAnimationFrame(() => {
-                this.logger.trace('focusPreviousElement: focusing', this.lastFocusedElement);
-                this.lastFocusedElement?.focus();
-            });
-        }
-        return this.lastFocusedElement;
+        return this.focusAt(nextIndex);
     }
+
+    /**
+     * The next element; from the last, the first when it loops; without a current one, the first.
+     */
     private focusNextElement(loop = true): HTMLElement | null {
         const currentIndex = this.focusedElementIndex();
-        if (currentIndex === -1) {
-            return null;
+        const lastIndex = this.focusableElements.length - 1;
+        let nextIndex = -1;
+        if (currentIndex === -1 || (currentIndex === lastIndex && loop === true)) {
+            nextIndex = 0;
+        } else if (currentIndex < lastIndex) {
+            nextIndex = currentIndex + 1;
         }
-        let changed = false;
-        if (currentIndex === this.focusableElements.length - 1 && loop === true) {
-            this.lastFocusedElement = this.focusableElements[0];
-            changed = true;
-        } else if (currentIndex < this.focusableElements.length - 1) {
-            this.lastFocusedElement = this.focusableElements[currentIndex + 1];
-            changed = true;
-        }
-        if (changed === true) {
+        return this.focusAt(nextIndex);
+    }
+
+    /**
+     * The element at this index takes the focus, on the next frame; an index out of the list keeps the current one.
+     */
+    private focusAt(index: number): HTMLElement | null {
+        if (index >= 0 && index < this.focusableElements.length) {
+            this.lastFocusedElement = this.focusableElements[index];
             this.p.requestAnimationFrame(() => {
-                this.logger.trace('focusNextElement: focusing', this.lastFocusedElement);
+                this.logger.trace('focusAt: focusing', this.lastFocusedElement);
                 this.lastFocusedElement?.focus();
             });
         }
@@ -180,21 +184,19 @@ export class TrapFocusService
     }
 
     private onKeyDown = (event: KeyboardEvent) => {
-        let changeFocus = false;
         if (event.key === 'Tab') {
+            event.preventDefault();
             if (event.shiftKey) {
-                event.preventDefault();
-                this.lastFocusedElement = this.focusPreviousElement(true);
+                this.focusPreviousElement(true);
             } else {
-                event.preventDefault();
-                this.lastFocusedElement = this.focusNextElement(true);
+                this.focusNextElement(true);
             }
         } else if (event.key === 'ArrowUp') {
             event.preventDefault();
-            this.lastFocusedElement = this.focusPreviousElement(false);
+            this.focusPreviousElement(false);
         } else if (event.key === 'ArrowDown') {
             event.preventDefault();
-            this.lastFocusedElement = this.focusNextElement(false);
+            this.focusNextElement(false);
         } else if (event.key === 'Escape') {
             event.preventDefault();
             this.stop();
