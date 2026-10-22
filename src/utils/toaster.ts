@@ -1,4 +1,4 @@
-import {UiColor, UiToastIcon} from '../enums/event-aggregator';
+import {UiLevel, UiToastIcon} from '../enums/event-aggregator';
 import {IToast} from '../interfaces/event-aggregator';
 
 /**
@@ -11,7 +11,7 @@ export interface IToastWithDefaults extends IToast {
 }
 
 /**
- * The defaults of a published toast: an id when none is given, the Info color and icon, no duration (it stays until
+ * The defaults of a published toast: an id when none is given, the Info level and icon, no duration (it stays until
  * closed).
  */
 export function buildToast(toast: IToast): IToastWithDefaults
@@ -19,7 +19,7 @@ export function buildToast(toast: IToast): IToastWithDefaults
     return {
         ...toast,
         id: toast.id || `toast-${Math.random().toString(36).substring(2, 15)}`,
-        color: toast.color || UiColor.Info,
+        level: toast.level || UiLevel.Info,
         icon: toast.icon || UiToastIcon.Info,
         duration: toast.duration || 0,
     };

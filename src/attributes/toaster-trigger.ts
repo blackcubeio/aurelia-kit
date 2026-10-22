@@ -1,15 +1,15 @@
 import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} from "aurelia";
-import {Channels, ToasterAction, UiColor, UiToastIcon} from '../enums/event-aggregator';
+import {Channels, ToasterAction, UiLevel, UiToastIcon} from '../enums/event-aggregator';
 import {IToaster} from '../interfaces/event-aggregator';
 
 /**
- * Click on the element: publishes one toast (id, color, icon, title, content, duration) on Channels.Toaster.
+ * Click on the element: publishes one toast (id, level, icon, title, content, duration) on Channels.Toaster.
  */
 @customAttribute({ name: 'bleet-toaster-trigger', defaultProperty: 'id' })
 export class BleetToasterTriggerCustomAttribute {
 
     @bindable id: string = '';
-    @bindable() public color: UiColor = UiColor.Info;
+    @bindable() public level: UiLevel = UiLevel.Info;
     @bindable() public icon: UiToastIcon = UiToastIcon.Info;
     @bindable() public title: string = '';
     @bindable() public content: string = '';
@@ -47,7 +47,7 @@ export class BleetToasterTriggerCustomAttribute {
                 {
                     id: this.id,
                     duration: this.duration,
-                    color: this.color,
+                    level: this.level,
                     icon: this.icon,
                     title: this.title,
                     content: this.content

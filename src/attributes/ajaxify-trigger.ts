@@ -1,5 +1,5 @@
 import {bindable, customAttribute, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
-import {AjaxifyAction, AjaxifyTriggerMode, Channels, ToasterAction, UiColor} from '../enums/event-aggregator';
+import {AjaxifyAction, AjaxifyTriggerMode, Channels, ToasterAction, UiLevel} from '../enums/event-aggregator';
 import {IAjaxify, IAjaxifyResponse, IToast, IToaster} from '../interfaces/event-aggregator';
 import {IApiService} from '@blackcube/aurelia-api';
 
@@ -154,7 +154,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
                     this.ea.publish(Channels.Toaster, <IToaster>{
                         action: ToasterAction.Add,
                         toast: {
-                            color: UiColor.Danger,
+                            level: UiLevel.Danger,
                             title: this.errorTitle,
                             content: this.errorContent,
                             duration: 5000,
