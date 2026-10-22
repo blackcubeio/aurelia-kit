@@ -187,7 +187,8 @@ resolve(IEventAggregator).publish(Channels.Modal, <IModal>{ action: ModalAction.
 ```
 
 - `Open` (or `Toggle` when closed) with neither `url` nor `content` opens the dialog on its default slot; its `title`
-  and `color` are kept on the element for the frame (`$host.title`, `$host.color`) until it is closed.
+  and `color` are kept on the element for the frame (`$host.title`, `$host.color`) until it is closed. The `title` is
+  also the accessible name of the `<dialog>` (`aria-label`).
 - A form of the default slot is not posted by the element: it belongs to the page that projects it.
 - `ModalStatus.Closed` with the `id` tells the page the dialog is closed (its route can be left).
 
