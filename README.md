@@ -88,6 +88,7 @@ export class AppDrawer extends AbstractDialog {}
 |---|---|
 | `AbstractDialog` | a dialog: modal, drawer — see [Dialogs](#dialogs) |
 | `AbstractDropdown` | a dropdown: searchable, multiple — see [`AbstractDropdown`](#abstractdropdown-spa) |
+| `AbstractPager` | the pagination of a list — see [`AbstractPager`](#abstractpager-spa) |
 | `AbstractToaster` | the toaster — see [Toasts](#toasts) |
 
 ## Overlay
@@ -564,6 +565,43 @@ Behavior:
   select to `N`.
 - Changing the select clicks the matching button.
 
+### `AbstractPager` (SPA)
+
+The pagination of a list in a SPA — yii-bleet's `Pager` widget with buttons instead of links: the application's element
+extends `AbstractPager` (see [Abstract components](#abstract-components)) and renders the window of numbers around the
+current page. The pagination is `@blackcube/aurelia-api`'s (`IPagination`), given as it is by the page; a page chosen is
+announced on the host (`PagerEvent.Change`, `bleet-page`, its `detail` an `IPagerDetail`): the page writes it in its URL
+and reloads its list, whose new pagination comes back.
+
+```typescript
+@customElement('app-pager')
+export class AppPager extends AbstractPager {}
+```
+
+```html
+<template>
+    <nav if.bind="pagination.totalPages > 1">
+        <button if.bind="page > 1" type="button" click.trigger="onClickPage($event, page - 1)">…</button>
+        <button repeat.for="number of numbers" type="button" aria-current.bind="number === page ? 'page' : null"
+                click.trigger="onClickPage($event, number)">${number}</button>
+        <button if.bind="page < pagination.totalPages" type="button" click.trigger="onClickPage($event, page + 1)">…</button>
+    </nav>
+</template>
+```
+
+```html
+<app-pager pagination.bind="pagination" bleet-page.trigger="onChangePage($event)"></app-pager>
+```
+
+| `AbstractPager` | Meaning |
+|---|---|
+| `pagination` | `IPagination`: `limit`, `currentPage`, `totalPages`, `totalCount` |
+| `maxButtonCount` | how many numbers at most (10) |
+| `page`, `numbers`, `begin`, `end` | the page shown, the window of numbers around it, the range of the items shown |
+| `selectedPage` | two-way with a dropdown of the pages (a narrow screen): a choice in it goes to that page |
+| `onClickPage(event, number)` | a number, previous, next |
+| `refreshed()` | protected, to extend: what the element adds once the pages are computed again |
+
 ## Forms
 
 ### `bleet-password`
@@ -716,7 +754,8 @@ resolve(IEventAggregator).publish(Channels.Upload, <IUpload>{ action: UploadActi
 ## Exports
 
 Attributes: `BleetToasterCustomAttribute`, `BleetToastCustomAttribute`, `BleetToasterTriggerCustomAttribute`,
-and the attributes of the other widgets. Abstract components: `AbstractDialog`, `AbstractDropdown`, `AbstractToaster`. Enums: `Channels`, `ToasterAction`, `ToasterStatus`, `UiColor`,
+and the attributes of the other widgets. Abstract components: `AbstractDialog`, `AbstractDropdown`, `AbstractPager` (its `PagerEvent`, `IPagerDetail`),
+`AbstractToaster`. Enums: `Channels`, `ToasterAction`, `ToasterStatus`, `UiColor`,
 `UiToastIcon`, `UiIcon`, and the actions and statuses of the other channels. Interfaces: `IToaster`, `IToast`,
 and the payloads of the other channels. Services: `IStorageService`, `ITransitionService`, `ITrapFocusService`.
 
