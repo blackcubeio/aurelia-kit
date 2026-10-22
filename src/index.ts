@@ -28,10 +28,10 @@ import {
 
 import {
     BleetAjaxify,
-    BleetDialog,
-    BleetToaster
+    BleetDialog
 } from './components';
-import type { IToastView } from './components';
+import { AbstractDialog, AbstractDropdown, AbstractToaster } from './abstracts/components';
+import type { IDropdownGroup, IDropdownOption, IDropdownRow } from './abstracts/components';
 
 import {
     Channels,
@@ -99,7 +99,9 @@ export {
     BleetFocusCustomAttribute,
     BleetAjaxify,
     BleetDialog,
-    BleetToaster,
+    AbstractDialog,
+    AbstractDropdown,
+    AbstractToaster,
     Channels,
     OverlayAction,
     OverlayStatus,
@@ -146,7 +148,9 @@ export type {
     IPopover,
     IPopoverStatus,
     IUpload,
-    IToastView,
+    IDropdownGroup,
+    IDropdownOption,
+    IDropdownRow,
     StateName
 };
 const DefaultComponents: IRegistry[] = [
@@ -169,8 +173,7 @@ const DefaultComponents: IRegistry[] = [
     BleetOverlayCustomAttribute as unknown as IRegistry,
     BleetFocusCustomAttribute as unknown as IRegistry,
     BleetAjaxify as unknown as IRegistry,
-    BleetDialog as unknown as IRegistry,
-    BleetToaster as unknown as IRegistry
+    BleetDialog as unknown as IRegistry
 ];
 
 function createBleetConfiguration(optionsCallback?: (options: ConfigInterface) => void) {
