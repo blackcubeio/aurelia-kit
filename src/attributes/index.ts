@@ -16,3 +16,4 @@ export { BleetToasterCustomAttribute } from './toaster';
 export { BleetToastCustomAttribute } from './toast';
 export { BleetOverlayCustomAttribute } from './overlay';
 export { BleetFocusCustomAttribute } from './focus';
+export { BleetFirstErrorCustomAttribute } from './first-error';

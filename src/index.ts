@@ -23,7 +23,8 @@ import {
     BleetToasterCustomAttribute,
     BleetToastCustomAttribute,
     BleetOverlayCustomAttribute,
-    BleetFocusCustomAttribute
+    BleetFocusCustomAttribute,
+    BleetFirstErrorCustomAttribute
 } from './attributes';
 
 import {
@@ -54,7 +55,8 @@ import {
     AjaxifyTriggerMode,
     PopoverAction,
     PopoverStatus,
-    UploadAction
+    UploadAction,
+    FormAction
 } from './enums/event-aggregator';
 
 import type { IDialogResponse } from './interfaces/dialog';
@@ -75,7 +77,8 @@ import type {
     IAjaxify,
     IPopover,
     IPopoverStatus,
-    IUpload
+    IUpload,
+    IForm
 } from './interfaces/event-aggregator';
 
 export {
@@ -97,6 +100,7 @@ export {
     BleetToastCustomAttribute,
     BleetOverlayCustomAttribute,
     BleetFocusCustomAttribute,
+    BleetFirstErrorCustomAttribute,
     BleetAjaxify,
     BleetDialog,
     AbstractDialog,
@@ -117,6 +121,7 @@ export {
     PopoverAction,
     PopoverStatus,
     UploadAction,
+    FormAction,
     ToasterStatus,
     MenuAction,
     MenuStatus,
@@ -150,6 +155,7 @@ export type {
     IPopover,
     IPopoverStatus,
     IUpload,
+    IForm,
     IDropdownGroup,
     IDropdownOption,
     IDropdownRow,
@@ -175,6 +181,7 @@ const DefaultComponents: IRegistry[] = [
     BleetToastCustomAttribute as unknown as IRegistry,
     BleetOverlayCustomAttribute as unknown as IRegistry,
     BleetFocusCustomAttribute as unknown as IRegistry,
+    BleetFirstErrorCustomAttribute as unknown as IRegistry,
     BleetAjaxify as unknown as IRegistry,
     BleetDialog as unknown as IRegistry
 ];
