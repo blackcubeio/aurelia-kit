@@ -10,7 +10,8 @@ import { setState } from '../../utils/state-classes';
  * <template> of its template, which Aurelia carries to the host). Opened and closed on Channels.Modal by its id, it
  * runs the transitions, shows the overlay and says its status on Channels.ModalStatus. Every closing goes through
  * close() — Escape and any [data-dialog="close"] included —, so that the hide transition runs; an Open received while
- * the dialog is closing cancels the closing. The title of the opening is kept for the template.
+ * the dialog is closing cancels the closing. The title of the opening is kept for the template; an Open received while
+ * the dialog is open only renews it (the page shown in the dialog changed).
  */
 export abstract class AbstractDialog {
     @bindable id: string = '';
@@ -88,6 +89,9 @@ export abstract class AbstractDialog {
             const isOpen = this.dialogElement.open === true && this.closing === false;
             if (data.action === ModalAction.Open && isOpen === false) {
                 this.show(data);
+            } else if (data.action === ModalAction.Open) {
+                // already open: the page shown in it changed (a creation turned into its edition), its title with it
+                this.title = data.title ?? '';
             } else if (data.action === ModalAction.Close && isOpen === true) {
                 this.close();
             } else if (data.action === ModalAction.Toggle) {

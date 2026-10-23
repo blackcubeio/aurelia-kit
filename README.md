@@ -228,6 +228,8 @@ resolve(IEventAggregator).publish(Channels.Modal, <IModal>{ action: ModalAction.
 
 - `Open` (or `Toggle` when closed) opens the dialog; Escape, any `[data-dialog="close"]`, `Close` and `Toggle` close it
   through the hide transition — a menu open inside (`aria-expanded`) is closed first.
+- `Open` on a dialog already open only renews its `title`: the page shown in it changed (a creation turned into its
+  edition), the dialog stays.
 - What the slot holds belongs to the page that projects it, its forms included.
 - `ModalStatus.Closed` with the `id` tells the page the dialog is closed (its route can be left).
 - `<bleet-dialog>` itself extends `AbstractDialog`, with the server HTML on top of it.
