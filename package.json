@@ -1,6 +1,6 @@
 {
     "name": "@blackcube/aurelia-kit",
-    "version": "1.0.0-rc7",
+    "version": "1.0.0-rc8",
     "description": "Blackcube Aurelia 2 kit: custom attributes and services driven by the Bleet PHP widgets",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
