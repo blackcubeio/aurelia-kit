@@ -14,12 +14,19 @@ export enum Channels {
     Popover = 'bleet:popover',
     PopoverStatus = 'bleet:popover:status',
     Upload = 'bleet:upload',
+    Form = 'bleet:form',
 }
 /**
  * Upload actions, handled by the upload bridges (@blackcube/aurelia-bridge-resumablejs)
  */
 export enum UploadAction {
     Reset = 'reset',
+}
+/**
+ * Form actions, handled by bleet-first-error: FirstError focuses the first field in error of the form
+ */
+export enum FormAction {
+    FirstError = 'firstError',
 }
 export enum OverlayAction {
     Open = 'open',

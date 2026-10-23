@@ -5,7 +5,7 @@ import {
     ToasterAction,
     UiToastIcon,
     MenuAction, OverlayStatus, ToasterStatus, MenuStatus, ModalStatus, BadgeAction, ProfileAction,
-    ProfileStatus, AjaxifyAction, PopoverAction, PopoverStatus, UploadAction
+    ProfileStatus, AjaxifyAction, PopoverAction, PopoverStatus, UploadAction, FormAction
 } from '../enums/event-aggregator';
 
 export interface IOverlay {
@@ -67,6 +67,13 @@ export interface IProfile {
  */
 export interface IUpload {
     action: UploadAction;
+    id?: string;
+}
+/**
+ * Form channel payload: without id, every form of the page answers
+ */
+export interface IForm {
+    action: FormAction;
     id?: string;
 }
 export interface IPopover {
