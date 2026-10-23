@@ -16,13 +16,13 @@ export interface IPagerDetail {
     page: number;
 }
 
-/** How many numbers the bar shows at most — the maxButtonCount of yii-bleet's Pager widget. */
+/** How many numbers the bar shows at most — the maxButtonCount of bleet's Pager widget. */
 enum PagerDefault {
     MaxButtonCount = 10,
 }
 
 /**
- * The fundamentals of a pager, without markup — yii-bleet's Pager widget (src/Widgets/Pager.php) in a SPA: the element
+ * The fundamentals of a pager, without markup — bleet's Pager widget (src/Widgets/Pager.php) in a SPA: the element
  * that extends it renders numbers (the window of pages around the current one), page, begin and end (the range shown);
  * its numbers and its previous / next buttons call onClickPage($event, number), a dropdown of the pages (a narrow
  * screen) binds selectedPage both ways. The pagination is @blackcube/aurelia-api's (IPagination), given as it is by

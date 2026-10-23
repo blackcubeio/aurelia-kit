@@ -575,7 +575,7 @@ Behavior:
 
 ### `AbstractPager` (SPA)
 
-The pagination of a list in a SPA — yii-bleet's `Pager` widget with buttons instead of links: the application's element
+The pagination of a list in a SPA — bleet's `Pager` widget with buttons instead of links: the application's element
 extends `AbstractPager` (see [Abstract components](#abstract-components)) and renders the window of numbers around the
 current page. The pagination is `@blackcube/aurelia-api`'s (`IPagination`), given as it is by the page; a page chosen is
 announced on the host (`PagerEvent.Change`, `bleet-page`, its `detail` an `IPagerDetail`): the page writes it in its URL
