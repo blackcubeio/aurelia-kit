@@ -734,7 +734,9 @@ export class AppSelect<T> extends AbstractDropdown<T> {}
 
 - A single choice sets `value` and closes the panel; with a `placeholder`, a first row sets it back to `null`. A
   multiple one toggles in `values`, the panel staying open.
-- The rows are built once per set of options; a choice changes their state in place, the rendered rows stay.
+- The rows are built once per set of options; a choice changes their state in place, the rendered rows stay. A list
+  computed again with the same content (a new array, the same options) is not a new set: the rows stay too, and so
+  does the one that has the focus.
 - Open, the focus is trapped in the panel (`ITrapFocusService`): Tab loops, the arrows move, Escape and a click outside
   close it. It opens on the search field, else on its selection, scrolled into view.
 - A remove control inside the button is not a `<button>`: the HTML parser closes a button at the next one.

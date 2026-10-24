@@ -48,7 +48,7 @@ interface IDropdownEntry<T> {
  *
  * The rows are built once per set of options, and a choice changes their state IN PLACE: the rendered rows stay — the
  * row clicked is still in the panel when the click reaches the document (a click outside closes the panel), and the
- * focus trap keeps its rows.
+ * focus trap keeps its rows. A list computed again with the same content is not a new set: the rows stay too.
  */
 export abstract class AbstractDropdown<T = string> {
     @bindable options: IDropdownOption<T>[] = [];
@@ -69,6 +69,8 @@ export abstract class AbstractDropdown<T = string> {
 
     private entries: IDropdownEntry<T>[] = [];
     private placeholderRow: IDropdownRow<T> | null = null;
+    /** The options the rows were built from, copied: what a new options array is compared with. */
+    private built: IDropdownOption<T>[] = [];
 
     /** Observed: the search field sets it, the rows follow (queryChanged). */
     @observable public query: string = '';
@@ -93,8 +95,15 @@ export abstract class AbstractDropdown<T = string> {
         return stopped;
     }
 
+    /**
+     * A new options array rebuilds the rows only when its content differs from the one they were built from: a page
+     * that computes its list again at each load (the same options, in a new array) would otherwise drop the rendered
+     * rows — and the one that has the focus, the panel open in multiple choice: Escape could not close it any more.
+     */
     public optionsChanged(): void {
-        this.build();
+        if (this.isBuiltFrom(this.options) === false) {
+            this.build();
+        }
     }
 
     public placeholderChanged(): void {
@@ -192,8 +201,25 @@ export abstract class AbstractDropdown<T = string> {
                 row: { value: option.value, label: option.label, disabled: option.disabled === true, selected: false },
             };
         });
+        this.built = this.options.map((option) => {
+            return { value: option.value, label: option.label, group: option.group, disabled: option.disabled };
+        });
         this.select();
         this.filter();
+    }
+
+    /**
+     * Whether the rows were built from these options: the same length, and at each rank the same value, label, group
+     * and disabled.
+     */
+    private isBuiltFrom(options: IDropdownOption<T>[]): boolean {
+        return options.length === this.built.length && options.every((option, rank) => {
+            const built = this.built[rank];
+            return option.value === built.value
+                && option.label === built.label
+                && (option.group ?? '') === (built.group ?? '')
+                && (option.disabled === true) === (built.disabled === true);
+        });
     }
 
     /**
