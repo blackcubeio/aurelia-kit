@@ -171,6 +171,9 @@ export abstract class AbstractDropdown<T = string> {
     /**
      * The panel opens on its selection, not on its first row: once shown, the selected row is scrolled into view —
      * `nearest` scrolls the panel only, never the page.
+     *
+     * The panel itself comes into view first: at the bottom of a dialog it opens under the edge of the screen, and
+     * stayed there until the reader scrolled the dialog.
      */
     private openPanel(): Promise<unknown> {
         const initialFocus = this.search ?? this.panel.querySelector<HTMLElement>('[aria-selected="true"]') ?? undefined;
@@ -178,6 +181,7 @@ export abstract class AbstractDropdown<T = string> {
         return this.trapFocusService.start(this.button, this.panel, this.element, undefined, this.onStopTrapFocus, initialFocus)
             .then(() => {
                 this.p.requestAnimationFrame(() => {
+                    this.panel.scrollIntoView({ block: 'nearest' });
                     this.panel.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
                 });
             });

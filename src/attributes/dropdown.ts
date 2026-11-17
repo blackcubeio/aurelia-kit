@@ -178,6 +178,9 @@ export class BleetDropdownCustomAttribute {
      * geometry), the selected item is scrolled into view — `nearest` scrolls the panel only when the item is out of
      * sight, and never the page. Without it, with a search field taking the focus, the current value of a long list
      * stayed below the fold.
+     *
+     * The panel itself comes into view first: at the bottom of a dialog it opens under the edge of the screen, and
+     * stayed there until the reader scrolled the dialog.
      */
     private toggleMenu = () => {
         const isClosed = this.itemsPlace?.hidden;
@@ -198,6 +201,7 @@ export class BleetDropdownCustomAttribute {
                     .then(() => {
                         this.logger.trace('toggleMenu opened');
                         this.itemsPlace!.hidden = false;
+                        this.itemsPlace!.scrollIntoView({ block: 'nearest' });
                         (this.itemsPlace?.querySelector('[aria-selected="true"]') as HTMLElement | null)
                             ?.scrollIntoView({ block: 'nearest' });
                         resolve(void 0);
