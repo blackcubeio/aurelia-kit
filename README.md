@@ -684,7 +684,8 @@ Behavior:
   chosen.
 - The search filters the items on their text (`hidden` attribute), hides the groups left without visible item,
   shows `[data-dropdown=empty]` when nothing matches; closing the panel clears it.
-- On open, the focus goes to the search input (or the selected item) and the selected item is scrolled into view.
+- On open, the focus goes to the search input (or the selected item); the panel comes into view (at the bottom of a
+  dialog it opens under the edge of the screen), then the selected item is scrolled into view.
 - Without tags, the button shows the placeholder option (value `''`) when nothing is selected, the option when one
   is selected, the `count` template text beyond.
 - The panel does not open while the native select is disabled.
@@ -738,7 +739,7 @@ export class AppSelect<T> extends AbstractDropdown<T> {}
   computed again with the same content (a new array, the same options) is not a new set: the rows stay too, and so
   does the one that has the focus.
 - Open, the focus is trapped in the panel (`ITrapFocusService`): Tab loops, the arrows move, Escape and a click outside
-  close it. It opens on the search field, else on its selection, scrolled into view.
+  close it. It opens on the search field, else on its selection, scrolled into view once the panel itself is in view.
 - A remove control inside the button is not a `<button>`: the HTML parser closes a button at the next one.
 
 ### `bleet-focus`
