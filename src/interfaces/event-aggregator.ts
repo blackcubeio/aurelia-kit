@@ -43,6 +43,7 @@ export interface IToast {
     title?: string;
     content: string;
     duration?: number;
+    reload?: boolean | number;
 }
 export interface IMenuStatus {
     status: MenuStatus;

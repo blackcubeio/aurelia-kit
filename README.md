@@ -317,6 +317,10 @@ Behavior:
   `template[data-toaster=icon-<icon>]` in the `icon` slot, fills `title` and `content`, appends the card to the
   container, then swaps its hide classes for its show classes. With `duration` > 0 the toast closes itself after
   `duration` ms; `0` keeps it until it is closed.
+- `reload` reloads the page, whatever `duration` says (closing a toast and reloading the page are two separate
+  things): `false` (default) never reloads; `true` reloads once the toast is closed (click on `close`, end of
+  `duration`, `ToasterAction.Remove`), and after 5000 ms when the toast is still there; a number reloads after
+  that many milliseconds, the toast closed or not.
 - `ToasterAction.Remove` (or a click on `close`): swaps the show classes for the hide classes, waits for the end
   of the transition, removes the card.
 - A toast whose `id` is already displayed is ignored. A level without template is logged and ignored.
@@ -352,6 +356,7 @@ interface IToast {
     title?: string;
     content: string;         // HTML
     duration?: number;       // ms, 0 = no auto close
+    reload?: boolean | number; // false = no reload (default), true = when the toast closes (5000 ms at most), a number = after that many ms
 }
 ```
 
@@ -364,7 +369,14 @@ as a hidden element:
 <div hidden bleet-toast="level: success; icon: check-circle; title: Saved; content: Done; duration: 3000"></div>
 ```
 
-Options: `id`, `level`, `icon`, `title`, `content`, `duration` (same meaning as `IToast`).
+Options: `id`, `level`, `icon`, `title`, `content`, `duration`, `reload` (same meaning as `IToast`).
+
+`reload` is a boolean or a number, so it is bound, not written as a string:
+
+```html
+<div hidden bleet-toast="level: success; content: Done; duration: 3000; reload.bind: true"></div>
+<div hidden bleet-toast="level: success; content: Done; reload.bind: 2000"></div>
+```
 
 ### `bleet-toaster-trigger`
 
@@ -374,7 +386,7 @@ Publishes one toast on click. Rendered by `Bleet::toast()->…->trigger()` as at
 <button bleet-toaster-trigger="level: success; content: Saved!">Save</button>
 ```
 
-Options: `id`, `level`, `icon`, `title`, `content`, `duration`.
+Options: `id`, `level`, `icon`, `title`, `content`, `duration`, `reload`.
 
 ### `AbstractToaster` (SPA)
 

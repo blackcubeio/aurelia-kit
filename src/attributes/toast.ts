@@ -14,6 +14,7 @@ export class BleetToastCustomAttribute {
     @bindable() public title: string = '';
     @bindable() public content: string = '';
     @bindable() public duration: number = 0; // Duration in milliseconds
+    @bindable() public reload: boolean | number = false; // true: when the toast closes; a number: after that many milliseconds
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toast'),
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
@@ -42,6 +43,7 @@ export class BleetToastCustomAttribute {
                     {
                         id: this.id,
                         duration: this.duration,
+                    reload: this.reload,
                         level: this.level,
                         icon: this.icon,
                         title: this.title,
