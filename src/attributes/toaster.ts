@@ -8,7 +8,9 @@ import {buildToast, IToastWithDefaults, lowerPopover, raisePopover} from '../uti
 interface IToastEntry {
     element: HTMLElement;
     closing: boolean;
+    reload: boolean | number;
     closeTimeout?: number;
+    reloadTimeout?: number;
 }
 
 /**
@@ -17,12 +19,16 @@ interface IToastEntry {
  * (template[data-toaster=icon-name]), both rendered by the PHP Toaster widget.
  * When the container is a manual popover (popover="manual"), it is shown again on each toast so that it passes over
  * a dialog opened by showModal() (top layer), and hidden once the last toast is gone.
+ * A toast can reload the page (reload): true reloads it once the toast is closed, or after reloadSecurity when the
+ * toast is still there; a number reloads it after that many milliseconds. Closing a toast (duration) and reloading
+ * the page (reload) are two separate things.
  */
 @customAttribute('bleet-toaster')
 export class BleetToasterCustomAttribute {
 
     private disposable?: IDisposable;
     private toasts: Map<string, IToastEntry> = new Map<string, IToastEntry>();
+    private readonly reloadSecurity: number = 5000; // Milliseconds before the page reloads when the toast is not closed
 
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toaster'),
@@ -47,6 +53,9 @@ export class BleetToasterCustomAttribute {
         this.toasts.forEach((entry) => {
             if (entry.closeTimeout !== undefined) {
                 this.p.clearTimeout(entry.closeTimeout);
+            }
+            if (entry.reloadTimeout !== undefined) {
+                this.p.clearTimeout(entry.reloadTimeout);
             }
         });
     }
@@ -95,7 +104,7 @@ export class BleetToasterCustomAttribute {
                 this.close(toast.id);
             });
 
-            const entry: IToastEntry = { element: toastElement, closing: false };
+            const entry: IToastEntry = { element: toastElement, closing: false, reload: toast.reload };
             this.toasts.set(toast.id, entry);
             this.element.appendChild(toastElement);
             raisePopover(this.element);
@@ -106,6 +115,11 @@ export class BleetToasterCustomAttribute {
                     entry.closeTimeout = this.p.setTimeout(() => {
                         this.close(toast.id);
                     }, toast.duration);
+                }
+                if (toast.reload === true) {
+                    entry.reloadTimeout = this.p.setTimeout(this.reload, this.reloadSecurity);
+                } else if (typeof toast.reload === 'number') {
+                    entry.reloadTimeout = this.p.setTimeout(this.reload, toast.reload);
                 }
                 setState(element, 'toaster', 'show');
             });
@@ -129,7 +143,15 @@ export class BleetToasterCustomAttribute {
                     lowerPopover(this.element);
                 }
                 this.logger.debug(`Toast removed with ID: ${id}`);
+                if (entry.reload === true) {
+                    this.reload();
+                }
             });
         }
+    }
+
+    private reload = (): void => {
+        this.logger.trace('reload');
+        this.p.window.location.reload();
     }
 }

@@ -3,7 +3,7 @@ import {Channels, ToasterAction, UiLevel, UiToastIcon} from '../enums/event-aggr
 import {IToaster} from '../interfaces/event-aggregator';
 
 /**
- * Click on the element: publishes one toast (id, level, icon, title, content, duration) on Channels.Toaster.
+ * Click on the element: publishes one toast (id, level, icon, title, content, duration, reload) on Channels.Toaster.
  */
 @customAttribute({ name: 'bleet-toaster-trigger', defaultProperty: 'id' })
 export class BleetToasterTriggerCustomAttribute {
@@ -14,6 +14,7 @@ export class BleetToasterTriggerCustomAttribute {
     @bindable() public title: string = '';
     @bindable() public content: string = '';
     @bindable() public duration: number = 0; // Duration in milliseconds
+    @bindable() public reload: boolean | number = false; // true: when the toast closes; a number: after that many milliseconds
     public constructor(
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toaster-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
@@ -47,6 +48,7 @@ export class BleetToasterTriggerCustomAttribute {
                 {
                     id: this.id,
                     duration: this.duration,
+                    reload: this.reload,
                     level: this.level,
                     icon: this.icon,
                     title: this.title,

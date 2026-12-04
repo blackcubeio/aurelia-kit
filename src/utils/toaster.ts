@@ -8,11 +8,12 @@ export interface IToastWithDefaults extends IToast {
     id: string;
     icon: UiToastIcon;
     duration: number;
+    reload: boolean | number;
 }
 
 /**
  * The defaults of a published toast: an id when none is given, the Info level and icon, no duration (it stays until
- * closed).
+ * closed), no reload of the page.
  */
 export function buildToast(toast: IToast): IToastWithDefaults
 {
@@ -22,6 +23,7 @@ export function buildToast(toast: IToast): IToastWithDefaults
         level: toast.level || UiLevel.Info,
         icon: toast.icon || UiToastIcon.Info,
         duration: toast.duration || 0,
+        reload: toast.reload || false,
     };
 }
 
