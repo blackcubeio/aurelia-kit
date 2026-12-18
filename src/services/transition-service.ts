@@ -30,6 +30,9 @@ export class TransitionService
         if (before !== undefined && before !== null) {
             securityTimeout = this.p.setTimeout(endTransition, this.securityTimeout);
             element.addEventListener('transitionend', endTransition);
+            // The start state is computed now: an element that appeared in this task has no computed style yet, and
+            // classes changed before its first one do not transition (after() would wait for the security timeout).
+            this.p.window.getComputedStyle(element).getPropertyValue('transition-property');
             this.p.requestAnimationFrame(() => {
                 this.logger.trace('before()');
                 before(element);

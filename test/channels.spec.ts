@@ -97,17 +97,6 @@ const OPENABLES: IOpenable[] = [
     },
 ];
 
-/**
- * The markup mounted, then shown for a moment before anything is asked, as a page is: a transition started in the frame
- * that follows the mount may not run (measured: Opened after the 2000 ms of the security timeout, not reproduced each
- * time), which no user meets.
- */
-function shown(markup: string, registrations: unknown[] = []): Promise<IMounted> {
-    return mount(markup, registrations).then((page) => {
-        return settle(50).then(() => page);
-    });
-}
-
 /** The statuses announced, in order. */
 function statusesOf(messages: IStatus[]): string[] {
     return messages.map((message) => message.status);
@@ -122,7 +111,7 @@ function announced(messages: IStatus[], expected: string[]): Promise<void> {
 
 describe.each(OPENABLES)('$name', (openable: IOpenable) => {
     it('Open, Close and Toggle with its id: Opening, Opened, Closing, Closed, each with its id', () => {
-        return shown(openable.markup('one')).then((page) => {
+        return mount(openable.markup('one')).then((page) => {
             mounted = page;
             const statuses = record<IStatus>(page.ea, openable.statusChannel);
 
@@ -143,7 +132,7 @@ describe.each(OPENABLES)('$name', (openable: IOpenable) => {
     });
 
     it('without id, with a null or an empty id it answers; another id leaves it as it is', () => {
-        return shown(openable.markup('one')).then((page) => {
+        return mount(openable.markup('one')).then((page) => {
             mounted = page;
             const statuses = record<IStatus>(page.ea, openable.statusChannel);
 
@@ -164,7 +153,7 @@ describe.each(OPENABLES)('$name', (openable: IOpenable) => {
     });
 
     it('it publishes nothing on its own command channel', () => {
-        return shown(openable.markup('one')).then((page) => {
+        return mount(openable.markup('one')).then((page) => {
             mounted = page;
             const statuses = record<IStatus>(page.ea, openable.statusChannel);
             const commands = record<ICommand>(page.ea, openable.channel);
@@ -182,7 +171,7 @@ describe.each(OPENABLES)('$name', (openable: IOpenable) => {
 
 describe('blak-overlay clicked', () => {
     it('a click closes it without publishing on Channels.Overlay; its statuses say it', () => {
-        return shown(OPENABLES[0].markup('')).then((page) => {
+        return mount(OPENABLES[0].markup('')).then((page) => {
             mounted = page;
             const statuses = record<IStatus>(page.ea, Channels.OverlayStatus);
             const commands = record<ICommand>(page.ea, Channels.Overlay);
@@ -221,7 +210,7 @@ const TOASTERS = [
 
 describe.each(TOASTERS)('$name', (toaster) => {
     it('Add announces Added with the id of the toast; once shown, Remove announces Removed when it is gone; nothing on Channels.Toaster', () => {
-        return shown(toaster.markup, toaster.registrations).then((page) => {
+        return mount(toaster.markup, toaster.registrations).then((page) => {
             mounted = page;
             const statuses = record<IToasterStatus>(page.ea, Channels.ToasterStatus);
             const commands = record<IToaster>(page.ea, Channels.Toaster);
@@ -253,7 +242,7 @@ describe('blak-badge', () => {
     }
 
     it('BadgeAction.Remove with its id removes it and announces Removed with its id; another id leaves it', () => {
-        return shown(badge('b1') + badge('b2')).then((page) => {
+        return mount(badge('b1') + badge('b2')).then((page) => {
             mounted = page;
             const statuses = record<IBadgeStatus>(page.ea, Channels.BadgeStatus);
 
@@ -268,7 +257,7 @@ describe('blak-badge', () => {
     });
 
     it('BadgeAction.Remove without id removes every badge', () => {
-        return shown(badge('b1') + badge('b2')).then((page) => {
+        return mount(badge('b1') + badge('b2')).then((page) => {
             mounted = page;
             const statuses = record<IBadgeStatus>(page.ea, Channels.BadgeStatus);
 
@@ -282,7 +271,7 @@ describe('blak-badge', () => {
     });
 
     it('a click on [data-badge=remove] removes it and announces Removed; nothing on Channels.Badge', () => {
-        return shown(badge('b1')).then((page) => {
+        return mount(badge('b1')).then((page) => {
             mounted = page;
             const statuses = record<IBadgeStatus>(page.ea, Channels.BadgeStatus);
             const commands = record<IBadge>(page.ea, Channels.Badge);

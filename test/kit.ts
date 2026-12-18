@@ -1,4 +1,4 @@
-import Aurelia, { IEventAggregator, IPlatform, type IAppRoot, type IRegistry } from 'aurelia';
+import Aurelia, { IEventAggregator, IPlatform, type IAppRoot, type IContainer, type IRegistry } from 'aurelia';
 import { BlakConfiguration } from '../src/index';
 
 /**
@@ -20,9 +20,10 @@ const STYLESHEET = [
     '.block { display: block; }',
 ].join('\n');
 
-/** A page mounted: its host, its channels, its platform; `stop()` deactivates it and removes it. */
+/** A page mounted: its host, its container, its channels, its platform; `stop()` deactivates it and removes it. */
 export interface IMounted {
     host: HTMLElement;
+    container: IContainer;
     ea: IEventAggregator;
     platform: IPlatform;
     query<T extends Element = HTMLElement>(selector: string): T;
@@ -55,6 +56,7 @@ export function mount(markup: string, registrations: unknown[] = [], component: 
     return Promise.resolve(au.enhance({ host, component })).then((root: IAppRoot) => {
         return {
             host,
+            container: au.container,
             ea: au.container.get(IEventAggregator),
             platform,
             query<T extends Element = HTMLElement>(selector: string): T {
