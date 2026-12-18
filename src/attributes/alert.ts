@@ -6,12 +6,12 @@ import {setState} from '../utils/state-classes';
  * Dismissible alert rendered by the PHP Alert widget: [data-alert=close] collapses it
  * (data-alert-hide classes, height to 0) then removes it.
  */
-@customAttribute('bleet-alert')
-export class BleetAlertCustomAttribute {
+@customAttribute('blak-alert')
+export class BlakAlertCustomAttribute {
 
     private closeButton?: HTMLButtonElement;
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-alert'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-alert'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly p: IPlatform = resolve(IPlatform),
         private readonly transitionService: ITransitionService = resolve(ITransitionService),

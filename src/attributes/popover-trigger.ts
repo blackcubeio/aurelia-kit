@@ -2,13 +2,13 @@ import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} fr
 import {Channels, PopoverAction} from '../enums/event-aggregator';
 import {IPopover} from '../interfaces/event-aggregator';
 
-@customAttribute({name: 'bleet-popover-trigger', defaultProperty: 'id'})
-export class BleetPopoverTriggerCustomAttribute {
+@customAttribute({name: 'blak-popover-trigger', defaultProperty: 'id'})
+export class BlakPopoverTriggerCustomAttribute {
     @bindable id: string = '';
     @bindable() absolute: boolean = true;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-popover-trigger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-popover-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
     ) {

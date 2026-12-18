@@ -1,6 +1,6 @@
 import { IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve } from 'aurelia';
-import { Channels, ToasterAction } from '../../enums/event-aggregator';
-import { IToaster } from '../../interfaces/event-aggregator';
+import { Channels, ToasterAction, ToasterStatus } from '../../enums/event-aggregator';
+import { IToaster, IToasterStatus } from '../../interfaces/event-aggregator';
 import { ITransitionService } from '../../services/transition-service';
 import { setState } from '../../utils/state-classes';
 import { buildToast, IToastWithDefaults, lowerPopover, raisePopover } from '../../utils/toaster';
@@ -13,7 +13,7 @@ interface IToastEntry {
 }
 
 /**
- * The fundamentals of a toaster, without markup: the toasts published on Channels.Toaster, as the bleet-toaster
+ * The fundamentals of a toaster, without markup: the toasts published on Channels.Toaster, as the blak-toaster
  * attribute receives them, kept in toasts — the element that extends it renders them by its template. The root of each
  * rendered toast carries data-toaster-id="${toast.id}" and its data-toaster-show / data-toaster-hide classes, swapped
  * as the attribute swaps them; its close button calls onClickClose($event, toast.id). The host is the stack: with
@@ -111,6 +111,7 @@ export abstract class AbstractToaster {
         this.entries.set(toast.id, entry);
         this.toasts = [...this.toasts, toast];
         raisePopover(this.element);
+        this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{ status: ToasterStatus.Added, id: toast.id });
 
         this.p.requestAnimationFrame(() => {
             const element = this.findToastElement(toast.id);
@@ -146,6 +147,7 @@ export abstract class AbstractToaster {
         if (this.entries.size === 0) {
             lowerPopover(this.element);
         }
+        this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{ status: ToasterStatus.Removed, id: id });
         if (entry !== undefined && entry.reload === true) {
             this.reload();
         }

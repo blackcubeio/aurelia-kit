@@ -16,13 +16,13 @@ import {IApiService} from '@blackcube/aurelia-api';
  *   - event: DOM event to listen for (default: 'click')
  *   - id: If set, also collects inputs with data-ajaxify="{id}" from closest form
  *   - mode: AjaxifyTriggerMode.Classic (default) or AjaxifyTriggerMode.PublishOnly
- *   - target: bleet-ajaxify id to publish the event to (publishOnly mode)
+ *   - target: blak-ajaxify id to publish the event to (publishOnly mode)
  *   - method: HTTP method for the ajaxify event (publishOnly mode, default: 'POST')
  *   - errorTitle / errorContent: texts of the danger toast when the request fails, given by the application
  *     (Bleet::ajaxify()->errorTitle()->errorContent()); without content, the error is only logged
  */
-@customAttribute({ name: 'bleet-ajaxify-trigger', defaultProperty: 'url' })
-export class BleetAjaxifyTriggerCustomAttribute {
+@customAttribute({ name: 'blak-ajaxify-trigger', defaultProperty: 'url' })
+export class BlakAjaxifyTriggerCustomAttribute {
 
     @bindable url: string = '';
     @bindable() verb: string = '';
@@ -35,7 +35,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
     @bindable() errorContent: string = '';
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-ajaxify-trigger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-ajaxify-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly apiService: IApiService = resolve(IApiService),
@@ -70,7 +70,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
 
     /**
      * PublishOnly mode: enable disabled child inputs, publish ajaxify event.
-     * No server call — bleet-ajaxify will collect the form and handle the request.
+     * No server call — blak-ajaxify will collect the form and handle the request.
      *
      * Linked elements (data-ajaxify="{id}") can specify data-ajaxify-target
      * to copy their value into a matching hidden input inside this.element.

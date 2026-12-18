@@ -1,14 +1,15 @@
 import { bindable, IDisposable, IEventAggregator, INode, IPlatform, resolve } from 'aurelia';
-import { Channels, ModalAction, ModalStatus, OverlayAction } from '../../enums/event-aggregator';
-import { IModal, IModalStatus, IOverlay } from '../../interfaces/event-aggregator';
+import { Channels, DialogAction, DialogStatus, OverlayAction } from '../../enums/event-aggregator';
+import { IDialog, IDialogStatus, IOverlay } from '../../interfaces/event-aggregator';
 import { ITransitionService } from '../../services/transition-service';
 import { setState } from '../../utils/state-classes';
+import { isTargeted } from '../../utils/targeting';
 
 /**
  * The fundamentals of a dialog (modal, drawer…), without markup: the element that extends it gives its template — a
  * <dialog ref="dialogElement"> — and its state classes on its host (data-dialog-show, data-dialog-hide; on the root
- * <template> of its template, which Aurelia carries to the host). Opened and closed on Channels.Modal by its id, it
- * runs the transitions, shows the overlay and says its status on Channels.ModalStatus. Every closing goes through
+ * <template> of its template, which Aurelia carries to the host). Opened and closed on Channels.Dialog by its id, it
+ * runs the transitions, shows the overlay and says its status on Channels.DialogStatus. Every closing goes through
  * close() — Escape and any [data-dialog="close"] included —, so that the hide transition runs; an Open received while
  * the dialog is closing cancels the closing. The title of the opening is kept for the template; an Open received while
  * the dialog is open only renews it (the page shown in the dialog changed).
@@ -30,7 +31,7 @@ export abstract class AbstractDialog {
     ) {}
 
     public attached(): void {
-        this.disposable = this.ea.subscribe(Channels.Modal, this.onModalEvent);
+        this.disposable = this.ea.subscribe(Channels.Dialog, this.onDialogEvent);
         this.dialogElement.addEventListener('cancel', this.onCancelEvent);
         this.dialogElement.addEventListener('click', this.onDialogClick);
     }
@@ -42,7 +43,7 @@ export abstract class AbstractDialog {
     }
 
     /** Opening: the title of the opening kept for the template. */
-    protected show(data: IModal): void {
+    protected show(data: IDialog): void {
         this.title = data.title ?? '';
         this.open();
     }
@@ -55,7 +56,7 @@ export abstract class AbstractDialog {
         this.closing = true;
         this.transitionService.run(this.dialogElement, (element) => {
             if (this.closing === true) {
-                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closing, id: this.id });
+                this.ea.publish(Channels.DialogStatus, <IDialogStatus>{ status: DialogStatus.Closing, id: this.id });
                 this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Close });
                 setState(element, 'dialog', 'hide', this.element);
             }
@@ -65,7 +66,7 @@ export abstract class AbstractDialog {
                 (element as HTMLDialogElement).close();
                 this.title = '';
                 this.clear();
-                this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Closed, id: this.id });
+                this.ea.publish(Channels.DialogStatus, <IDialogStatus>{ status: DialogStatus.Closed, id: this.id });
             }
         });
     }
@@ -74,27 +75,27 @@ export abstract class AbstractDialog {
         this.closing = false;
         this.transitionService.run(this.dialogElement, (element) => {
             this.ea.publish(Channels.Overlay, <IOverlay>{ action: OverlayAction.Open });
-            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Opening, id: this.id });
+            this.ea.publish(Channels.DialogStatus, <IDialogStatus>{ status: DialogStatus.Opening, id: this.id });
             (element as HTMLDialogElement).showModal();
             this.p.requestAnimationFrame(() => {
                 setState(element, 'dialog', 'show', this.element);
             });
         }, () => {
-            this.ea.publish(Channels.ModalStatus, <IModalStatus>{ status: ModalStatus.Opened, id: this.id });
+            this.ea.publish(Channels.DialogStatus, <IDialogStatus>{ status: DialogStatus.Opened, id: this.id });
         });
     }
 
-    private onModalEvent = (data: IModal): void => {
-        if (this.id !== '' && data.id === this.id) {
+    private onDialogEvent = (data: IDialog): void => {
+        if (isTargeted(data.id, this.id) === true) {
             const isOpen = this.dialogElement.open === true && this.closing === false;
-            if (data.action === ModalAction.Open && isOpen === false) {
+            if (data.action === DialogAction.Open && isOpen === false) {
                 this.show(data);
-            } else if (data.action === ModalAction.Open) {
+            } else if (data.action === DialogAction.Open) {
                 // already open: the page shown in it changed (a creation turned into its edition), its title with it
                 this.title = data.title ?? '';
-            } else if (data.action === ModalAction.Close && isOpen === true) {
+            } else if (data.action === DialogAction.Close && isOpen === true) {
                 this.close();
-            } else if (data.action === ModalAction.Toggle) {
+            } else if (data.action === DialogAction.Toggle) {
                 if (isOpen === true) {
                     this.close();
                 } else {
@@ -106,8 +107,8 @@ export abstract class AbstractDialog {
 
     /**
      * Escape: the browser would close the dialog at once, the hide transition runs instead. A cancel bubbling from
-     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (bleet-dropdown,
-     * bleet-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
+     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (blak-dropdown,
+     * blak-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
      */
     private onCancelEvent = (event: Event): void => {
         if (event.target === this.dialogElement) {

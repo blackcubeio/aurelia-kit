@@ -5,14 +5,14 @@ import {customAttribute, ILogger, INode, IPlatform, resolve} from "aurelia";
  * mobile select switch the [data-tabs=panel-N] panels (hidden attribute); button classes are
  * copied from the active and inactive buttons of the markup.
  */
-@customAttribute('bleet-tabs')
-export class BleetTabsCustomAttribute {
+@customAttribute('blak-tabs')
+export class BlakTabsCustomAttribute {
 
     private activeClasses: string = '';
     private inactiveClasses: string = '';
     private select?: HTMLSelectElement;
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-tabs'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-tabs'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly p: IPlatform = resolve(IPlatform),
     ) {

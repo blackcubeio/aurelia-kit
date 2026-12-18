@@ -6,8 +6,8 @@ import {setState} from '../utils/state-classes';
  * text, and sets the data-password-show / data-password-hide classes of [data-password=icon-hidden] and
  * [data-password=icon-visible].
  */
-@customAttribute('bleet-password')
-export class BleetPasswordCustomAttribute
+@customAttribute('blak-password')
+export class BlakPasswordCustomAttribute
 {
     private button?: HTMLElement;
     private iconHidden?: HTMLElement;
@@ -15,7 +15,7 @@ export class BleetPasswordCustomAttribute
     private input?: HTMLInputElement;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-password'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-password'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
     ) {
     }

@@ -1,6 +1,6 @@
 import {customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
-import {Channels, ToasterAction} from '../enums/event-aggregator';
-import {IToaster} from '../interfaces/event-aggregator';
+import {Channels, ToasterAction, ToasterStatus} from '../enums/event-aggregator';
+import {IToaster, IToasterStatus} from '../interfaces/event-aggregator';
 import {ITransitionService} from '../services/transition-service';
 import {setState} from '../utils/state-classes';
 import {buildToast, IToastWithDefaults, lowerPopover, raisePopover} from '../utils/toaster';
@@ -23,15 +23,15 @@ interface IToastEntry {
  * toast is still there; a number reloads it after that many milliseconds. Closing a toast (duration) and reloading
  * the page (reload) are two separate things.
  */
-@customAttribute('bleet-toaster')
-export class BleetToasterCustomAttribute {
+@customAttribute('blak-toaster')
+export class BlakToasterCustomAttribute {
 
     private disposable?: IDisposable;
     private toasts: Map<string, IToastEntry> = new Map<string, IToastEntry>();
     private readonly reloadSecurity: number = 5000; // Milliseconds before the page reloads when the toast is not closed
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toaster'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-toaster'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),
@@ -112,6 +112,7 @@ export class BleetToasterCustomAttribute {
             this.element.appendChild(toastElement);
             raisePopover(this.element);
             this.logger.debug(`Toast added with ID: ${toast.id}`);
+            this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{status: ToasterStatus.Added, id: toast.id});
 
             this.transitionService.run(toastElement, (element: HTMLElement) => {
                 if (toast.duration > 0) {
@@ -146,6 +147,7 @@ export class BleetToasterCustomAttribute {
                     lowerPopover(this.element);
                 }
                 this.logger.debug(`Toast removed with ID: ${id}`);
+                this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{status: ToasterStatus.Removed, id: id});
                 if (entry.reload === true) {
                     this.reload();
                 }

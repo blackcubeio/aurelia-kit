@@ -4,12 +4,12 @@ import {customAttribute, ILogger, INode, IPlatform, resolve} from "aurelia";
  * An element that takes the focus as it appears (shown later by a condition of the page, or loaded with a fragment):
  * focused on the next frame, the browser brings it into view.
  */
-@customAttribute('bleet-focus')
-export class BleetFocusCustomAttribute
+@customAttribute('blak-focus')
+export class BlakFocusCustomAttribute
 {
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-focus'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-focus'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly p: IPlatform = resolve(IPlatform),
     ) {

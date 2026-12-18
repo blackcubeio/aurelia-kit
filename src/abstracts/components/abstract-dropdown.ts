@@ -37,7 +37,7 @@ interface IDropdownEntry<T> {
 }
 
 /**
- * The fundamentals of a dropdown (searchable, multiple), without markup — the data side of what the bleet-dropdown
+ * The fundamentals of a dropdown (searchable, multiple), without markup — the data side of what the blak-dropdown
  * attribute builds from a native select: the element that extends it gives its template, rendering groups (the rows
  * matching query, each with its state) and selection (the rows chosen: the label or the tags of its button). Its
  * button (ref="button") calls onClickToggle($event), its rows onClickItem($event, row), its tags onClickRemove($event,

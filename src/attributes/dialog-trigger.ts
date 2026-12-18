@@ -1,19 +1,19 @@
 import {bindable, customAttribute, IEventAggregator, ILogger, INode, resolve} from "aurelia";
-import {Channels, ModalAction} from '../enums/event-aggregator';
-import {IModal} from '../interfaces/event-aggregator';
+import {Channels, DialogAction} from '../enums/event-aggregator';
+import {IDialog} from '../interfaces/event-aggregator';
 
 /**
- * Click on the element: publishes ModalAction.Toggle on Channels.Modal with the id and url of the dialog to open
+ * Click on the element: publishes DialogAction.Toggle on Channels.Dialog with the id and url of the dialog to open
  * (rendered by Bleet::modal($id)->trigger($url) / Bleet::drawer($id)->trigger($url)).
  */
-@customAttribute({ name: 'bleet-modal-trigger', defaultProperty: 'id' })
-export class BleetModalTriggerCustomAttribute {
+@customAttribute({ name: 'blak-dialog-trigger', defaultProperty: 'id' })
+export class BlakDialogTriggerCustomAttribute {
 
     @bindable id: string = '';
     @bindable() url: string = '';
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-modal-trigger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-dialog-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
     ) {
@@ -45,8 +45,8 @@ export class BleetModalTriggerCustomAttribute {
         this.logger.trace('onClick', event);
         event.preventDefault();
 
-        this.ea.publish(Channels.Modal, <IModal>{
-            action: ModalAction.Toggle,
+        this.ea.publish(Channels.Dialog, <IDialog>{
+            action: DialogAction.Toggle,
             id: this.id,
             url: this.url,
         });

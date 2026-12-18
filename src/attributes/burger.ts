@@ -5,12 +5,12 @@ import {IMenu} from '../interfaces/event-aggregator';
 /**
  * Burger button of the Header widget: a click publishes MenuAction.Open on Channels.Menu.
  */
-@customAttribute('bleet-burger')
-export class BleetBurgerCustomAttribute
+@customAttribute('blak-burger')
+export class BlakBurgerCustomAttribute
 {
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-burger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-burger'),
         private readonly ea:IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLButtonElement = resolve(INode) as HTMLButtonElement,
     ) {

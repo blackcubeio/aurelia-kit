@@ -2,11 +2,11 @@ import { bindable, INode, observable, resolve } from 'aurelia';
 import type { IPagination } from '@blackcube/aurelia-api';
 
 /**
- * The DOM events of a pager, listened to by its page (bleet-page.trigger="onChangePage($event)").
+ * The DOM events of a pager, listened to by its page (blak-page.trigger="onChangePage($event)").
  */
 export enum PagerEvent {
     /** The user chose another page (IPagerDetail): the page writes it in its URL and reloads its list. */
-    Change = 'bleet-page',
+    Change = 'blak-page',
 }
 
 /**

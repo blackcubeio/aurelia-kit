@@ -11,7 +11,7 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * AJAXIFY, IN A BROWSER — `<bleet-ajaxify>`, the zone that fetches its content again, and `bleet-ajaxify-trigger`, the
+ * AJAXIFY, IN A BROWSER — `<blak-ajaxify>`, the zone that fetches its content again, and `blak-ajaxify-trigger`, the
  * element that posts what it holds and applies the answer, on the markup of the contract of the kit, against the PHP
  * server of the tests (`test/server-php`). No mock.
  */
@@ -47,9 +47,9 @@ function fragmentShown(page: IMounted): Promise<void> {
     });
 }
 
-const ZONE = '<bleet-ajaxify id="zone" url="' + SERVER + '/ajaxify/fragments?from=zone"><p data-test="php">Rendered by PHP</p></bleet-ajaxify>';
+const ZONE = '<blak-ajaxify id="zone" url="' + SERVER + '/ajaxify/fragments?from=zone"><p data-test="php">Rendered by PHP</p></blak-ajaxify>';
 
-describe('<bleet-ajaxify>', () => {
+describe('<blak-ajaxify>', () => {
     it('Refresh GETs its own url with X-Requested-For: Ajaxify, and the answer replaces its content', () => {
         return mount(ZONE).then((page) => {
             mounted = page;
@@ -68,7 +68,7 @@ describe('<bleet-ajaxify>', () => {
         });
     });
 
-    it('the bleet-* attributes of the fragment work: its bleet-toaster-trigger publishes its toast', () => {
+    it('the blak-* attributes of the fragment work: its blak-toaster-trigger publishes its toast', () => {
         return mount(ZONE).then((page) => {
             mounted = page;
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
@@ -97,17 +97,28 @@ describe('<bleet-ajaxify>', () => {
         });
     });
 
-    it('a zone ignores the events of another id and the events without id', () => {
+    it('a zone ignores the events of another id', () => {
         return mount(ZONE).then((page) => {
             mounted = page;
             const requestsBefore = requestsToServer();
 
             page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh, id: 'other' });
-            page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh });
 
             return settle(300).then(() => {
                 expect(page.host.querySelector('[data-test=php]')).not.toBe(null);
                 expect(requestsToServer()).toBe(requestsBefore);
+            });
+        });
+    });
+
+    it('an event without id reaches every zone', () => {
+        return mount(ZONE).then((page) => {
+            mounted = page;
+
+            page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh });
+
+            return fragmentShown(page).then(() => {
+                expect(page.host.querySelector('[data-test=php]')).toBe(null);
             });
         });
     });
@@ -150,8 +161,8 @@ describe('<bleet-ajaxify>', () => {
     });
 
     it('Run without body sends the form the zone holds, to the form action when neither the event nor the zone has a url', () => {
-        const markup = '<bleet-ajaxify id="zone"><form action="' + SERVER + '/ajaxify/fragments?from=form" method="post">'
-            + '<input type="text" name="title" value="Hello"></form></bleet-ajaxify>';
+        const markup = '<blak-ajaxify id="zone"><form action="' + SERVER + '/ajaxify/fragments?from=form" method="post">'
+            + '<input type="text" name="title" value="Hello"></form></blak-ajaxify>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -172,7 +183,7 @@ describe('<bleet-ajaxify>', () => {
     it('Run without body sends the form the zone is inside', () => {
         const markup = '<form action="' + SERVER + '/ajaxify/fragments?from=around" method="post">'
             + '<input type="text" name="title" value="Around">'
-            + '<bleet-ajaxify id="zone"><p data-test="php">Rendered by PHP</p></bleet-ajaxify></form>';
+            + '<blak-ajaxify id="zone"><p data-test="php">Rendered by PHP</p></blak-ajaxify></form>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -206,12 +217,12 @@ describe('<bleet-ajaxify>', () => {
     });
 });
 
-describe('bleet-ajaxify-trigger', () => {
+describe('blak-ajaxify-trigger', () => {
     const TRIGGER_FORM = '<form action="' + SERVER + '/ajaxify/fragments?from=form" method="post">'
         + '<input type="hidden" name="_csrf" value="token-1">'
         + '<input type="text" name="extra" value="linked" data-ajaxify="row">'
         + '<input type="text" name="outside" value="not sent">'
-        + '<div bleet-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers; id: row" data-state="off" data-test="trigger">'
+        + '<div blak-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers; id: row" data-state="off" data-test="trigger">'
         + '<input type="checkbox" name="active" value="yes" checked>'
         + '<input type="checkbox" name="unchecked" value="no">'
         + '<input type="text" name="label" value="Row 1">'
@@ -263,7 +274,7 @@ describe('bleet-ajaxify-trigger', () => {
     });
 
     it('its ajaxify refreshes the zone it names', () => {
-        const markup = ZONE + '<div bleet-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers" data-test="trigger"><input type="checkbox" name="active" value="yes"></div>';
+        const markup = ZONE + '<div blak-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers" data-test="trigger"><input type="checkbox" name="active" value="yes"></div>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -278,7 +289,7 @@ describe('bleet-ajaxify-trigger', () => {
 
     it('without url, it posts to the action of its form, with the method of the form', () => {
         const markup = '<form action="' + SERVER + '/ajaxify/triggers?from=form" method="post">'
-            + '<div bleet-ajaxify-trigger data-test="trigger"><input type="text" name="label" value="Row 2"></div></form>';
+            + '<div blak-ajaxify-trigger data-test="trigger"><input type="text" name="label" value="Row 2"></div></form>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -296,7 +307,7 @@ describe('bleet-ajaxify-trigger', () => {
     });
 
     it('event: change — the request leaves when what it holds changes', () => {
-        const markup = '<div bleet-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers; event: change" data-test="trigger">'
+        const markup = '<div blak-ajaxify-trigger="url: ' + SERVER + '/ajaxify/triggers; event: change" data-test="trigger">'
             + '<select name="role" data-test="role"><option value="reader" selected>Reader</option><option value="admin">Admin</option></select></div>';
 
         return mount(markup).then((page) => {
@@ -315,7 +326,7 @@ describe('bleet-ajaxify-trigger', () => {
     });
 
     it('a request that fails publishes a danger toast with error-title and error-content', () => {
-        const markup = '<div bleet-ajaxify-trigger="url: ' + SERVER + '/ajaxify/failures; error-title: Oops; error-content: Not saved" data-test="trigger"></div>';
+        const markup = '<div blak-ajaxify-trigger="url: ' + SERVER + '/ajaxify/failures; error-title: Oops; error-content: Not saved" data-test="trigger"></div>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -332,7 +343,7 @@ describe('bleet-ajaxify-trigger', () => {
     });
 
     it('without error-content, a request that fails publishes no toast', () => {
-        const markup = '<div bleet-ajaxify-trigger="url: ' + SERVER + '/ajaxify/failures" data-test="trigger"></div>';
+        const markup = '<div blak-ajaxify-trigger="url: ' + SERVER + '/ajaxify/failures" data-test="trigger"></div>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -354,7 +365,7 @@ describe('bleet-ajaxify-trigger', () => {
     it('mode publishOnly: no request; its disabled inputs enabled, the linked values copied, a Run published for its target', () => {
         const markup = '<form action="' + SERVER + '/ajaxify/fragments" method="post">'
             + '<select name="source" data-ajaxify="row" data-ajaxify-target="copy"><option value="b" selected>B</option></select>'
-            + '<div bleet-ajaxify-trigger="mode: publishOnly; id: row; target: zone; url: ' + SERVER + '/ajaxify/fragments?from=publish; method: PATCH" data-test="trigger">'
+            + '<div blak-ajaxify-trigger="mode: publishOnly; id: row; target: zone; url: ' + SERVER + '/ajaxify/fragments?from=publish; method: PATCH" data-test="trigger">'
             + '<input type="hidden" name="copy" value="" data-test="copy">'
             + '<input type="text" name="locked" value="v" disabled data-test="locked">'
             + '</div></form>';
@@ -379,8 +390,8 @@ describe('bleet-ajaxify-trigger', () => {
 
     it('mode publishOnly: the zone it targets posts its form', () => {
         const markup = '<form action="' + SERVER + '/ajaxify/fragments?from=form" method="post">'
-            + '<bleet-ajaxify id="zone"><p data-test="php">Rendered by PHP</p></bleet-ajaxify>'
-            + '<div bleet-ajaxify-trigger="mode: publishOnly; target: zone" data-test="trigger">'
+            + '<blak-ajaxify id="zone"><p data-test="php">Rendered by PHP</p></blak-ajaxify>'
+            + '<div blak-ajaxify-trigger="mode: publishOnly; target: zone" data-test="trigger">'
             + '<input type="text" name="locked" value="v" disabled>'
             + '</div></form>';
 

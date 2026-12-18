@@ -1,29 +1,31 @@
 import {
     UiLevel,
-    ModalAction,
+    DialogAction,
     OverlayAction,
     ToasterAction,
     UiToastIcon,
-    MenuAction, OverlayStatus, ToasterStatus, MenuStatus, ModalStatus, BadgeAction, ProfileAction,
+    MenuAction, OverlayStatus, ToasterStatus, MenuStatus, DialogStatus, BadgeAction, BadgeStatus, ProfileAction,
     ProfileStatus, AjaxifyAction, PopoverAction, PopoverStatus, UploadAction, FormAction
 } from '../enums/event-aggregator';
 
 export interface IOverlay {
     action: OverlayAction;
+    id?: string;
 }
 export interface IOverlayStatus {
     status: OverlayStatus;
+    id?: string;
 }
 
-export interface IModal {
-    action: ModalAction;
+export interface IDialog {
+    action: DialogAction;
     id?: string;
     url?: string;
     title?: string;
     content?: string;
 }
-export interface IModalStatus {
-    status: ModalStatus;
+export interface IDialogStatus {
+    status: DialogStatus;
     id?: string;
 }
 
@@ -47,12 +49,18 @@ export interface IToast {
 }
 export interface IMenuStatus {
     status: MenuStatus;
+    id?: string;
 }
 export interface IMenu {
     action: MenuAction;
+    id?: string;
 }
 export interface IBadge {
     action: BadgeAction;
+    id?: string;
+}
+export interface IBadgeStatus {
+    status: BadgeStatus;
     id?: string;
 }
 export interface IProfileStatus {
@@ -97,7 +105,6 @@ export interface IAjaxify {
 }
 export interface IAjaxifyResponse {
     element?: string;
-    checked?: boolean;
     toast?: IToast;
     ajaxify?: IAjaxify;
 }

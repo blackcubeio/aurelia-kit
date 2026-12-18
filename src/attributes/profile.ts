@@ -4,14 +4,15 @@ import {IProfile, IProfileStatus} from '../interfaces/event-aggregator';
 import {ITransitionService} from '../services/transition-service';
 import {ITrapFocusService} from '../services/trap-focus-service';
 import {setState} from '../utils/state-classes';
+import {isTargeted} from '../utils/targeting';
 
 /**
  * Profile menu rendered by the PHP Profile widget: [data-profile=toggle] opens the
  * [data-profile=panel] (hidden attribute, then data-profile-show / data-profile-hide classes
  * of the panel) and traps the focus while it is open.
  */
-@customAttribute({ name: 'bleet-profile', defaultProperty: 'id' })
-export class BleetProfileCustomAttribute
+@customAttribute({ name: 'blak-profile', defaultProperty: 'id' })
+export class BlakProfileCustomAttribute
 {
 
     @bindable id: string = '';
@@ -21,7 +22,7 @@ export class BleetProfileCustomAttribute
     private isOpen: boolean = false;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-profile'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-profile'),
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly transitionService: ITransitionService = resolve(ITransitionService),
@@ -74,7 +75,6 @@ export class BleetProfileCustomAttribute
         this.isOpen = false;
         this.toggleButton?.setAttribute('aria-expanded', 'false');
         this.transitionService.run(this.panel!, (element) => {
-            this.ea.publish(Channels.Profile, <IProfile>{action: ProfileAction.Close, id: this.id});
             this.ea.publish(Channels.ProfileStatus, <IProfileStatus>{status: ProfileStatus.Closing, id: this.id});
             this.p.requestAnimationFrame(() => {
                 setState(element, 'profile', 'hide');
@@ -103,7 +103,6 @@ export class BleetProfileCustomAttribute
         ).then(() => {
             this.panel!.hidden = false;
             this.transitionService.run(this.panel!, (element) => {
-                this.ea.publish(Channels.Profile, <IProfile>{action: ProfileAction.Open, id: this.id});
                 this.ea.publish(Channels.ProfileStatus, <IProfileStatus>{status: ProfileStatus.Opening, id: this.id});
                 this.p.requestAnimationFrame(() => {
                     setState(element, 'profile', 'show');
@@ -116,16 +115,22 @@ export class BleetProfileCustomAttribute
 
     private close() {
         this.logger.trace('close');
-        this.trapFocusService.stop();
+        return this.trapFocusService.stop();
     }
 
-    private onProfileEvent = (data: IProfile) => {
+    private onProfileEvent = (data: IProfile): Promise<unknown> => {
         this.logger.trace('onProfileEvent', data);
-        const isTargeted = data.id === undefined || data.id === null || data.id === this.id;
-        if (data.action === ProfileAction.Close && isTargeted === true && this.isOpen === true) {
-            this.logger.trace('Profile Close action received');
-            this.close();
+        let handled: Promise<unknown> = Promise.resolve();
+        if (isTargeted(data.id, this.id) === true) {
+            if (data.action === ProfileAction.Open && this.isOpen === false) {
+                handled = this.open();
+            } else if (data.action === ProfileAction.Close && this.isOpen === true) {
+                handled = this.close();
+            } else if (data.action === ProfileAction.Toggle) {
+                handled = this.isOpen === true ? this.close() : this.open();
+            }
         }
+        return handled;
     }
 
 }
