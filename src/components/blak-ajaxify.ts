@@ -2,6 +2,7 @@ import {customElement, bindable, IEventAggregator, resolve, ILogger, IDisposable
 import {IApiService} from '@blackcube/aurelia-api';
 import {IAjaxify} from '../interfaces/event-aggregator';
 import {AjaxifyAction, Channels} from '../enums/event-aggregator';
+import {isTargeted} from '../utils/targeting';
 import {AjaxifyCodec} from '@blackcube/aurelia-api';
 
 @customElement('blak-ajaxify')
@@ -46,10 +47,9 @@ export class BlakAjaxify {
      */
     private onEvent = (data: IAjaxify): Promise<void> => {
         this.logger.trace('onEvent', data);
-        const isTargeted = data.id !== undefined && data.id !== null && data.id !== '' && data.id === this.id;
         let handled: Promise<void> = Promise.resolve();
 
-        if (isTargeted === true) {
+        if (isTargeted(data.id, this.id) === true) {
             if (data.action === AjaxifyAction.Refresh) {
                 handled = this.handleRefresh(data);
             } else if (data.action === AjaxifyAction.Run) {

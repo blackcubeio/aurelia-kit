@@ -132,6 +132,24 @@ describe('blak-first-error', () => {
         });
     });
 
+    it('FormAction.FirstError with a null or an empty id reaches a form that has an id', () => {
+        return mount('<form blak-first-error="account" novalidate><input aria-invalid="true" data-test="first"><input aria-invalid="true" data-test="second"></form>').then((page) => {
+            mounted = page;
+
+            page.ea.publish(Channels.Form, { action: FormAction.FirstError, id: null });
+
+            return vi.waitFor(() => {
+                expect(focusedOf(page)).toBe(page.query('[data-test=first]'));
+            }).then(() => {
+                page.query('[data-test=second]').focus();
+                page.ea.publish(Channels.Form, <IForm>{ action: FormAction.FirstError, id: '' });
+                return vi.waitFor(() => {
+                    expect(focusedOf(page)).toBe(page.query('[data-test=first]'));
+                });
+            });
+        });
+    });
+
     it('the field is read on the next frame: an invalid mark rendered after the event is taken', () => {
         return mount(FORMS).then((page) => {
             mounted = page;

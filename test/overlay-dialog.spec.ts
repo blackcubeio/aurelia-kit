@@ -138,7 +138,7 @@ describe('blak-overlay', () => {
         });
     });
 
-    it('closes on a click and publishes OverlayAction.Close; its last status is Closed', () => {
+    it('closes on a click, without publishing on Channels.Overlay; its last status is Closed', () => {
         return mount(OVERLAY).then((page) => {
             mounted = page;
             const overlay = page.query('[data-test=overlay]');
@@ -157,7 +157,7 @@ describe('blak-overlay', () => {
                 });
             }).then(() => {
                 expect(overlay.hidden).toBe(true);
-                expect(actions.map((message) => message.action)).toEqual([OverlayAction.Open, OverlayAction.Close]);
+                expect(actions.map((message) => message.action)).toEqual([OverlayAction.Open]);
             });
         });
     });
@@ -454,20 +454,22 @@ describe('<blak-dialog>', () => {
         });
     });
 
-    it('a click on the overlay closes the overlay only: the dialog listens to Channels.Dialog, not to the overlay', () => {
+    it('a real click outside its frame closes nothing: the dialog, opened by showModal(), covers the overlay', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
             const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const overlay = page.query('[data-test=overlay]');
+            const dialog = page.query<HTMLDialogElement>('dialog');
 
             return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<p>Opened</p>' }, statuses).then(() => {
-                overlay.click();
-                return vi.waitFor(() => {
-                    expect(overlay.hidden).toBe(true);
-                });
+                expect(page.platform.document.elementFromPoint(3, 3)).toBe(dialog);
+                return userEvent.click(dialog, { position: { x: 3, y: 3 } });
             }).then(() => {
-                expect(page.query<HTMLDialogElement>('dialog').open).toBe(true);
-                expect(statusesOf(statuses)).not.toContain(DialogStatus.Closing);
+                return settle(300);
+            }).then(() => {
+                expect(dialog.open).toBe(true);
+                expect(overlay.hidden).toBe(false);
+                expect(statusesOf(statuses)).toEqual([DialogStatus.Opening, DialogStatus.Opened]);
             });
         });
     });

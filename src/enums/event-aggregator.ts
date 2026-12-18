@@ -8,6 +8,7 @@ export enum Channels {
     Menu = 'blak:menu',
     MenuStatus = 'blak:menu:status',
     Badge = 'blak:badge',
+    BadgeStatus = 'blak:badge:status',
     Profile = 'blak:profile',
     ProfileStatus = 'blak:profile:status',
     Ajaxify = 'blak:ajaxify',
@@ -86,6 +87,9 @@ export enum MenuAction {
 }
 export enum BadgeAction {
     Remove = 'remove',
+}
+export enum BadgeStatus {
+    Removed = 'removed',
 }
 export enum MenuStatus {
     Opening = 'opening',

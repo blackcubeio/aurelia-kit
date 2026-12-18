@@ -2,6 +2,7 @@ import {bindable, customAttribute, IDisposable, IEventAggregator, ILogger, INode
 import {Channels, PopoverAction, PopoverStatus} from '../enums/event-aggregator';
 import {IPopover, IPopoverStatus} from '../interfaces/event-aggregator';
 import {setState} from '../utils/state-classes';
+import {isTargeted} from '../utils/targeting';
 
 /**
  * Popover positioned next to the rectangle given by its trigger; shown and hidden with
@@ -43,7 +44,7 @@ export class BlakPopoverCustomAttribute {
     }
 
     private onPopover = (payload: IPopover) => {
-        if (payload.id === this.id) {
+        if (isTargeted(payload.id, this.id) === true) {
             switch (payload.action) {
                 case PopoverAction.Open:
                     this.open(payload.rect);
@@ -65,8 +66,15 @@ export class BlakPopoverCustomAttribute {
         }
     };
 
+    /**
+     * The popover has no transition: Opening and Opened are announced around the swap of its classes.
+     */
     private open(rect?: DOMRect) {
         this.isOpen = true;
+        this.ea.publish(Channels.PopoverStatus, <IPopoverStatus>{
+            status: PopoverStatus.Opening,
+            id: this.id,
+        });
         setState(this.element, 'popover', 'show');
         if (rect !== undefined && rect !== null) {
             this.positionAt(rect);
@@ -77,8 +85,15 @@ export class BlakPopoverCustomAttribute {
         });
     }
 
+    /**
+     * The popover has no transition: Closing and Closed are announced around the swap of its classes.
+     */
     private close() {
         this.isOpen = false;
+        this.ea.publish(Channels.PopoverStatus, <IPopoverStatus>{
+            status: PopoverStatus.Closing,
+            id: this.id,
+        });
         setState(this.element, 'popover', 'hide');
         this.ea.publish(Channels.PopoverStatus, <IPopoverStatus>{
             status: PopoverStatus.Closed,

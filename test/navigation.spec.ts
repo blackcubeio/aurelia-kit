@@ -4,7 +4,7 @@ import { CustomElement } from 'aurelia';
 import type { IPagination } from '@blackcube/aurelia-api';
 import {
     AbstractPager,
-    BadgeAction,
+    BadgeStatus,
     Channels,
     MenuAction,
     MenuStatus,
@@ -12,7 +12,7 @@ import {
     PagerEvent,
     ProfileAction,
     ProfileStatus,
-    type IBadge,
+    type IBadgeStatus,
     type IMenu,
     type IMenuStatus,
     type IOverlay,
@@ -163,7 +163,7 @@ describe('blak-menu and blak-burger', () => {
                     expect(statusesOf(statuses)).toContain(MenuStatus.Closed);
                 });
             }).then(() => {
-                expect(overlays.map((message) => message.action)).toEqual([OverlayAction.Open, OverlayAction.Close]);
+                expect(overlays.map((message) => message.action)).toEqual([OverlayAction.Open]);
                 expect(page.query('[data-test=overlay]').hidden).toBe(true);
             });
         });
@@ -294,7 +294,7 @@ describe('blak-profile', () => {
                     { status: ProfileStatus.Opening, id: 'me' },
                     { status: ProfileStatus.Opened, id: 'me' },
                 ]);
-                expect(profiles).toEqual([{ action: ProfileAction.Open, id: 'me' }]);
+                expect(profiles).toEqual([]);
             });
         });
     });
@@ -453,16 +453,16 @@ describe('blak-tabs', () => {
 });
 
 describe('blak-badge', () => {
-    it('a click on [data-badge=remove] publishes BadgeAction.Remove with its id, then removes the badge', () => {
+    it('a click on [data-badge=remove] removes the badge and announces BadgeStatus.Removed with its id', () => {
         const markup = '<span blak-badge="tag-1" data-test="badge">PHP<button type="button" data-badge="remove" data-test="remove">x</button></span>';
 
         return mount(markup).then((page) => {
             mounted = page;
-            const badges = record<IBadge>(page.ea, Channels.Badge);
+            const statuses = record<IBadgeStatus>(page.ea, Channels.BadgeStatus);
             const badge = page.query('[data-test=badge]');
 
             return userEvent.click(page.query('[data-test=remove]')).then(() => {
-                expect(badges).toEqual([{ action: BadgeAction.Remove, id: 'tag-1' }]);
+                expect(statuses).toEqual([{ status: BadgeStatus.Removed, id: 'tag-1' }]);
                 expect(badge.isConnected).toBe(false);
             });
         });

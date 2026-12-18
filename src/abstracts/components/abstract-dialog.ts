@@ -3,6 +3,7 @@ import { Channels, DialogAction, DialogStatus, OverlayAction } from '../../enums
 import { IDialog, IDialogStatus, IOverlay } from '../../interfaces/event-aggregator';
 import { ITransitionService } from '../../services/transition-service';
 import { setState } from '../../utils/state-classes';
+import { isTargeted } from '../../utils/targeting';
 
 /**
  * The fundamentals of a dialog (modal, drawer…), without markup: the element that extends it gives its template — a
@@ -85,7 +86,7 @@ export abstract class AbstractDialog {
     }
 
     private onDialogEvent = (data: IDialog): void => {
-        if (this.id !== '' && data.id === this.id) {
+        if (isTargeted(data.id, this.id) === true) {
             const isOpen = this.dialogElement.open === true && this.closing === false;
             if (data.action === DialogAction.Open && isOpen === false) {
                 this.show(data);

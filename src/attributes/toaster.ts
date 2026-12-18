@@ -1,6 +1,6 @@
 import {customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
-import {Channels, ToasterAction} from '../enums/event-aggregator';
-import {IToaster} from '../interfaces/event-aggregator';
+import {Channels, ToasterAction, ToasterStatus} from '../enums/event-aggregator';
+import {IToaster, IToasterStatus} from '../interfaces/event-aggregator';
 import {ITransitionService} from '../services/transition-service';
 import {setState} from '../utils/state-classes';
 import {buildToast, IToastWithDefaults, lowerPopover, raisePopover} from '../utils/toaster';
@@ -112,6 +112,7 @@ export class BlakToasterCustomAttribute {
             this.element.appendChild(toastElement);
             raisePopover(this.element);
             this.logger.debug(`Toast added with ID: ${toast.id}`);
+            this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{status: ToasterStatus.Added, id: toast.id});
 
             this.transitionService.run(toastElement, (element: HTMLElement) => {
                 if (toast.duration > 0) {
@@ -146,6 +147,7 @@ export class BlakToasterCustomAttribute {
                     lowerPopover(this.element);
                 }
                 this.logger.debug(`Toast removed with ID: ${id}`);
+                this.ea.publish(Channels.ToasterStatus, <IToasterStatus>{status: ToasterStatus.Removed, id: id});
                 if (entry.reload === true) {
                     this.reload();
                 }

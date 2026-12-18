@@ -69,7 +69,7 @@ describe('blak-popover', () => {
         return page.query('[data-test=popover]').getBoundingClientRect();
     }
 
-    it('Open shows it by its classes, 10px above the rectangle and centered on it; Opened carries the id', () => {
+    it('Open shows it by its classes, 10px above the rectangle and centered on it; Opening and Opened carry the id', () => {
         return mount(POPOVER).then((page) => {
             mounted = page;
             const statuses = record<IPopoverStatus>(page.ea, Channels.PopoverStatus);
@@ -82,7 +82,7 @@ describe('blak-popover', () => {
             expect(popover.classList.contains('hidden')).toBe(false);
             expect(placed.top).toBeCloseTo(rect.top - placed.height - 10, 0);
             expect(placed.left + placed.width / 2).toBeCloseTo(rect.left + rect.width / 2, 0);
-            expect(statuses).toEqual([{ status: PopoverStatus.Opened, id: 'tip' }]);
+            expect(statuses).toEqual([{ status: PopoverStatus.Opening, id: 'tip' }, { status: PopoverStatus.Opened, id: 'tip' }]);
         });
     });
 
@@ -125,7 +125,7 @@ describe('blak-popover', () => {
         });
     });
 
-    it('Close hides it by its classes; Toggle opens and closes; Closed carries the id', () => {
+    it('Close hides it by its classes; Toggle opens and closes; the statuses carry the id', () => {
         return mount(POPOVER).then((page) => {
             mounted = page;
             const statuses = record<IPopoverStatus>(page.ea, Channels.PopoverStatus);
@@ -141,21 +141,24 @@ describe('blak-popover', () => {
             expect(popover.classList.contains('hidden')).toBe(true);
             expect(popover.classList.contains('block')).toBe(false);
             expect(statuses).toEqual([
+                { status: PopoverStatus.Opening, id: 'tip' },
                 { status: PopoverStatus.Opened, id: 'tip' },
+                { status: PopoverStatus.Closing, id: 'tip' },
                 { status: PopoverStatus.Closed, id: 'tip' },
+                { status: PopoverStatus.Opening, id: 'tip' },
                 { status: PopoverStatus.Opened, id: 'tip' },
+                { status: PopoverStatus.Closing, id: 'tip' },
                 { status: PopoverStatus.Closed, id: 'tip' },
             ]);
         });
     });
 
-    it('a popover ignores the events of another id and the events without id', () => {
+    it('a popover ignores the events of another id', () => {
         return mount(POPOVER).then((page) => {
             mounted = page;
             const statuses = record<IPopoverStatus>(page.ea, Channels.PopoverStatus);
 
             page.ea.publish(Channels.Popover, <IPopover>{ action: PopoverAction.Open, id: 'other' });
-            page.ea.publish(Channels.Popover, <IPopover>{ action: PopoverAction.Open });
 
             expect(page.query('[data-test=popover]').classList.contains('hidden')).toBe(true);
             expect(statuses).toEqual([]);

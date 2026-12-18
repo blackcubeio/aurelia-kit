@@ -1,6 +1,7 @@
 import {bindable, customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
 import {Channels, FormAction} from '../enums/event-aggregator';
 import {IForm} from '../interfaces/event-aggregator';
+import {isTargeted} from '../utils/targeting';
 
 /**
  * Form whose first field in error takes the focus: FormAction.FirstError on Channels.Form (for its id, or without id)
@@ -34,7 +35,7 @@ export class BlakFirstErrorCustomAttribute
     }
 
     private onFormEvent = (data: IForm) => {
-        if (data.action === FormAction.FirstError && (data.id === undefined || data.id === this.id)) {
+        if (data.action === FormAction.FirstError && isTargeted(data.id, this.id) === true) {
             this.logger.trace('onFormEvent', data);
             this.p.requestAnimationFrame(() => {
                 const field = this.element.querySelector<HTMLElement>('[aria-invalid=true]');

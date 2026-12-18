@@ -97,17 +97,28 @@ describe('<blak-ajaxify>', () => {
         });
     });
 
-    it('a zone ignores the events of another id and the events without id', () => {
+    it('a zone ignores the events of another id', () => {
         return mount(ZONE).then((page) => {
             mounted = page;
             const requestsBefore = requestsToServer();
 
             page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh, id: 'other' });
-            page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh });
 
             return settle(300).then(() => {
                 expect(page.host.querySelector('[data-test=php]')).not.toBe(null);
                 expect(requestsToServer()).toBe(requestsBefore);
+            });
+        });
+    });
+
+    it('an event without id reaches every zone', () => {
+        return mount(ZONE).then((page) => {
+            mounted = page;
+
+            page.ea.publish(Channels.Ajaxify, <IAjaxify>{ action: AjaxifyAction.Refresh });
+
+            return fragmentShown(page).then(() => {
+                expect(page.host.querySelector('[data-test=php]')).toBe(null);
             });
         });
     });

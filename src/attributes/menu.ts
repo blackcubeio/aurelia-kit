@@ -1,10 +1,11 @@
-import {customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
+import {bindable, customAttribute, IDisposable, IEventAggregator, ILogger, INode, IPlatform, resolve} from "aurelia";
 import {Channels, MenuAction, MenuStatus, OverlayAction, OverlayStatus} from '../enums/event-aggregator';
 import {IMenu, IMenuStatus, IOverlay, IOverlayStatus} from '../interfaces/event-aggregator';
 import {ITransitionService} from '../services/transition-service';
 import {IStorageService} from '../services/storage-service';
 import {ITrapFocusService} from '../services/trap-focus-service';
 import {setState} from '../utils/state-classes';
+import {isTargeted} from '../utils/targeting';
 
 /**
  * Side menu rendered by the PHP Sidebar widget: opened and closed through Channels.Menu with
@@ -16,9 +17,10 @@ import {setState} from '../utils/state-classes';
  * data-menu-page-show classes of the element (data-menu-page-hide once closed). The close button, the overlay, Escape
  * and a click on a link of the menu close it; the focus goes back to what opened it.
  */
-@customAttribute('blak-menu')
+@customAttribute({name: 'blak-menu', defaultProperty: 'id'})
 export class BlakMenuCustomAttribute
 {
+    @bindable id: string = '';
     private disposable?: IDisposable;
     private disposableOverlay?: IDisposable;
     private closeButton?: HTMLButtonElement;
@@ -90,7 +92,7 @@ export class BlakMenuCustomAttribute
                 if (fromOverlay === false) {
                     this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Open});
                 }
-                this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opening});
+                this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opening, id: this.id});
                 setState(element, 'menu', 'show');
                 setState(this.p.document.body, 'menu-page', 'show', element);
                 element.ariaHidden = 'false';
@@ -98,7 +100,7 @@ export class BlakMenuCustomAttribute
                     this.trapFocusService.start(opener, element, this.p.document.body, undefined, this.onStopTrapFocus, this.closeButton);
                 }
             }, (element: HTMLElement) => {
-                this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opened});
+                this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opened, id: this.id});
             });
         }
     }
@@ -124,7 +126,7 @@ export class BlakMenuCustomAttribute
         this.isOpen = false;
         this.closingFromOverlay = false;
         this.transitionService.run(this.element, (element: HTMLElement) => {
-            this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Closing});
+            this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Closing, id: this.id});
             if (fromOverlay === false) {
                 this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Close});
             }
@@ -132,7 +134,7 @@ export class BlakMenuCustomAttribute
             setState(this.p.document.body, 'menu-page', 'hide', element);
             element.ariaHidden = 'true';
         }, (element: HTMLElement) => {
-            this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Closed});
+            this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Closed, id: this.id});
         });
     }
 
@@ -226,7 +228,9 @@ export class BlakMenuCustomAttribute
     }
     private onMenuEvent = (data: IMenu) => {
         this.logger.trace('onMenuEvent', data);
-        if (data.action === MenuAction.Close) {
+        if (isTargeted(data.id, this.id) === false) {
+            this.logger.trace('onMenuEvent for another menu', data);
+        } else if (data.action === MenuAction.Close) {
             this.logger.trace('Menu Close action received');
             this.close();
         } else if (data.action === MenuAction.Open) {
