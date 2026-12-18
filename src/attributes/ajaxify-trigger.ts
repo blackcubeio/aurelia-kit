@@ -54,17 +54,18 @@ export class BleetAjaxifyTriggerCustomAttribute {
         this.element.removeEventListener(this.event, this.onTrigger);
     }
 
-    private onTrigger = (event: Event): void => {
+    private onTrigger = (event: Event): Promise<void> => {
         event.preventDefault();
         event.stopPropagation();
         this.logger.trace('onTrigger', event);
+        let triggered: Promise<void> = Promise.resolve();
 
         if (this.mode === AjaxifyTriggerMode.PublishOnly) {
             this.onTriggerPublishOnly();
-            return;
+        } else {
+            triggered = this.onTriggerClassic(event);
         }
-
-        this.onTriggerClassic(event);
+        return triggered;
     };
 
     /**
@@ -77,16 +78,16 @@ export class BleetAjaxifyTriggerCustomAttribute {
     private onTriggerPublishOnly(): void {
         this.logger.debug('onTriggerPublishOnly', { target: this.target, method: this.method });
 
-        if (this.id) {
+        if (this.id !== undefined && this.id !== null && this.id !== '') {
             const form = this.element.closest('form');
-            if (form) {
+            if (form !== null) {
                 const linkedElements = form.querySelectorAll(`[data-ajaxify="${this.id}"]`);
                 for (const linked of Array.from(linkedElements)) {
                     if (linked instanceof HTMLSelectElement || linked instanceof HTMLInputElement || linked instanceof HTMLTextAreaElement) {
                         const targetName = linked.dataset.ajaxifyTarget;
-                        if (targetName) {
-                            const hidden = this.element.querySelector(`input[name="${targetName}"]`) as HTMLInputElement;
-                            if (hidden) {
+                        if (targetName !== undefined && targetName !== '') {
+                            const hidden = this.element.querySelector(`input[name="${targetName}"]`) as HTMLInputElement | null;
+                            if (hidden !== null) {
                                 hidden.value = linked.value;
                             }
                         }
@@ -103,7 +104,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
         this.ea.publish(Channels.Ajaxify, <IAjaxify>{
             action: AjaxifyAction.Run,
             id: this.target,
-            url: this.url || undefined,
+            url: this.url !== undefined && this.url !== null && this.url !== '' ? this.url : undefined,
             method: this.method,
         });
     }
@@ -111,57 +112,59 @@ export class BleetAjaxifyTriggerCustomAttribute {
     /**
      * Classic mode: POST to server, process response (existing behavior).
      */
-    private onTriggerClassic(event: Event): void {
+    private onTriggerClassic(event: Event): Promise<void> {
         const form = this.element.closest('form');
         const url = this.resolveUrl(form);
         const verb = this.resolveVerb(form);
+        let sent: Promise<void> = Promise.resolve();
 
-        if (!url) {
+        if (url !== '') {
+            this.logger.debug('onTriggerClassic', { url, verb });
+
+            const formData = this.buildFormData(event);
+
+            sent = this.apiService
+                .url(url)
+                .fromMultipart(formData)
+                .request<IAjaxifyResponse>(verb)
+                .then((response) => {
+                    this.logger.debug('response', response.body);
+                    const answer = response.body;
+
+                    if (answer.element !== undefined && answer.element !== null && answer.element !== '') {
+                        this.updateElement(answer.element);
+                    }
+
+                    if (answer.toast !== undefined && answer.toast !== null) {
+                        this.ea.publish(Channels.Toaster, <IToaster>{
+                            action: ToasterAction.Add,
+                            toast: answer.toast
+                        });
+                    }
+
+                    if (answer.ajaxify !== undefined && answer.ajaxify !== null) {
+                        this.ea.publish(Channels.Ajaxify, answer.ajaxify);
+                    }
+                })
+                .catch((error: unknown) => {
+                    this.logger.error('AJAX request failed', error);
+
+                    if (this.errorContent !== undefined && this.errorContent !== null && this.errorContent !== '') {
+                        this.ea.publish(Channels.Toaster, <IToaster>{
+                            action: ToasterAction.Add,
+                            toast: {
+                                level: UiLevel.Danger,
+                                title: this.errorTitle,
+                                content: this.errorContent,
+                                duration: 5000,
+                            } as IToast
+                        });
+                    }
+                });
+        } else {
             this.logger.warn('No URL found for ajaxify-trigger');
-            return;
         }
-
-        this.logger.debug('onTriggerClassic', { url, verb });
-
-        const formData = this.buildFormData(event);
-
-        this.apiService
-            .url(url)
-            .fromMultipart(formData)
-            .request<IAjaxifyResponse>(verb)
-            .then((response) => {
-                this.logger.debug('response', response.body);
-
-                if (response.body.element) {
-                    this.updateElement(response.body.element);
-                }
-
-                if (response.body.toast) {
-                    this.ea.publish(Channels.Toaster, <IToaster>{
-                        action: ToasterAction.Add,
-                        toast: response.body.toast
-                    });
-                }
-
-                if (response.body.ajaxify) {
-                    this.ea.publish(Channels.Ajaxify, response.body.ajaxify);
-                }
-            })
-            .catch((error) => {
-                this.logger.error('AJAX request failed', error);
-
-                if (this.errorContent !== '') {
-                    this.ea.publish(Channels.Toaster, <IToaster>{
-                        action: ToasterAction.Add,
-                        toast: {
-                            level: UiLevel.Danger,
-                            title: this.errorTitle,
-                            content: this.errorContent,
-                            duration: 5000,
-                        } as IToast
-                    });
-                }
-            });
+        return sent;
     }
 
     private buildFormData(event: Event): FormData {
@@ -170,21 +173,21 @@ export class BleetAjaxifyTriggerCustomAttribute {
         const inputs = this.element.querySelectorAll('input, select, textarea');
         this.appendInputsToFormData(formData, inputs);
 
-        if (event instanceof SubmitEvent && event.submitter) {
+        if (event instanceof SubmitEvent && event.submitter !== null) {
             const submitter = event.submitter as HTMLButtonElement | HTMLInputElement;
-            if (submitter.name) {
-                formData.append(submitter.name, submitter.value || '');
+            if (submitter.name !== '') {
+                formData.append(submitter.name, submitter.value);
             }
         }
 
         const form = this.element.closest('form');
-        if (form) {
+        if (form !== null) {
             const csrfInput = form.querySelector('input[name="_csrf"]') as HTMLInputElement | null;
-            if (csrfInput) {
+            if (csrfInput !== null) {
                 formData.append('_csrf', csrfInput.value);
             }
 
-            if (this.id) {
+            if (this.id !== undefined && this.id !== null && this.id !== '') {
                 const ajaxifyInputs = form.querySelectorAll(`[data-ajaxify="${this.id}"]`);
                 this.appendInputsToFormData(formData, ajaxifyInputs);
             }
@@ -197,38 +200,44 @@ export class BleetAjaxifyTriggerCustomAttribute {
         for (const input of Array.from(inputs)) {
             if (input instanceof HTMLInputElement) {
                 if (input.type === 'checkbox' || input.type === 'radio') {
-                    if (input.checked && input.name) {
-                        formData.append(input.name, input.value || 'on');
+                    if (input.checked === true && input.name !== '') {
+                        formData.append(input.name, input.value !== '' ? input.value : 'on');
                     }
-                } else if (input.name) {
+                } else if (input.name !== '') {
                     formData.append(input.name, input.value);
                 }
-            } else if (input instanceof HTMLSelectElement && input.name) {
+            } else if (input instanceof HTMLSelectElement && input.name !== '') {
                 formData.append(input.name, input.value);
-            } else if (input instanceof HTMLTextAreaElement && input.name) {
+            } else if (input instanceof HTMLTextAreaElement && input.name !== '') {
                 formData.append(input.name, input.value);
             }
         }
     }
 
+    /**
+     * The url of the attribute, else the action of the form, else none ('').
+     */
     private resolveUrl(form: HTMLFormElement | null): string {
-        if (this.url) {
-            return this.url;
+        let url = '';
+        if (this.url !== undefined && this.url !== null && this.url !== '') {
+            url = this.url;
+        } else if (form !== null) {
+            url = form.action;
         }
-        if (form) {
-            return form.action || '';
-        }
-        return '';
+        return url;
     }
 
+    /**
+     * The verb of the attribute, else the method of the form, else POST.
+     */
     private resolveVerb(form: HTMLFormElement | null): string {
-        if (this.verb) {
-            return this.verb;
+        let verb = 'POST';
+        if (this.verb !== undefined && this.verb !== null && this.verb !== '') {
+            verb = this.verb;
+        } else if (form !== null && form.method !== '') {
+            verb = form.method;
         }
-        if (form) {
-            return form.method || 'POST';
-        }
-        return 'POST';
+        return verb;
     }
 
     private updateElement(html: string): void {
@@ -236,7 +245,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
         template.innerHTML = html.trim();
         const newElement = template.content.firstElementChild;
 
-        if (newElement) {
+        if (newElement !== null) {
             this.syncElement(this.element, newElement);
         }
     }
@@ -247,7 +256,7 @@ export class BleetAjaxifyTriggerCustomAttribute {
         }
 
         for (const attr of Array.from(current.attributes)) {
-            if (!incoming.hasAttribute(attr.name)) {
+            if (incoming.hasAttribute(attr.name) === false) {
                 current.removeAttribute(attr.name);
             }
         }
