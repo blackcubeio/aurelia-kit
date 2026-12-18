@@ -42,7 +42,7 @@ export class BleetDialog extends AbstractDialog {
      * server HTML would be; else, the default slot.
      */
     protected override show(data: IModal): void {
-        if (data.url) {
+        if (data.url !== undefined && data.url !== null && data.url !== '') {
             this.loadFromUrl(data.url);
         } else {
             this.contentView = data.content ?? null;
@@ -59,41 +59,54 @@ export class BleetDialog extends AbstractDialog {
      * A form of the server HTML is posted by the element, unless it is marked data-dialog="native" (download, plain
      * post). A form of the default slot belongs to the page that projects it.
      */
-    private onFormSubmit = (event: SubmitEvent): void => {
+    /**
+     * The method is the _method field, else the method attribute of the form, else POST.
+     */
+    private onFormSubmit = (event: SubmitEvent): Promise<void> => {
         const form = (event.target as HTMLElement).closest('form');
-        if (form && this.contentView !== null && form.getAttribute('data-dialog') !== 'native') {
+        let submitted: Promise<void> = Promise.resolve();
+
+        if (form !== null && this.contentView !== null && form.getAttribute('data-dialog') !== 'native') {
             event.preventDefault();
 
             const formData = new FormData(form);
 
-            if (event.submitter instanceof HTMLButtonElement && event.submitter.name) {
-                formData.append(event.submitter.name, event.submitter.value || '');
+            if (event.submitter instanceof HTMLButtonElement && event.submitter.name !== '') {
+                formData.append(event.submitter.name, event.submitter.value);
             }
 
-            const method = (formData.get('_method') as string) || form.getAttribute('method') || 'POST';
+            const methodField = formData.get('_method');
+            const methodAttribute = form.getAttribute('method');
+            let method = 'POST';
+            if (typeof methodField === 'string' && methodField !== '') {
+                method = methodField;
+            } else if (methodAttribute !== null && methodAttribute !== '') {
+                method = methodAttribute;
+            }
 
-            this.apiService
+            submitted = this.apiService
                 .url(form.action)
                 .fromMultipart(formData)
                 .request<IDialogResponse>(method)
                 .then((response) => {
                     this.applyResponse(response.body);
                 })
-                .catch((error) => {
+                .catch((error: unknown) => {
                     this.logger.error('form submit failed', error);
                     this.publishError(this.submitError);
                 });
         }
+        return submitted;
     }
 
-    private loadFromUrl(url: string): void {
+    private loadFromUrl(url: string): Promise<void> {
         this.loading = true;
 
-        this.apiService.url(url).get<IDialogResponse>()
+        return this.apiService.url(url).get<IDialogResponse>()
             .then((response) => {
                 this.applyResponse(response.body);
             })
-            .catch((error) => {
+            .catch((error: unknown) => {
                 this.logger.error('loadFromUrl failed', error);
                 this.close();
                 this.publishError(this.loadError);
@@ -104,7 +117,7 @@ export class BleetDialog extends AbstractDialog {
     }
 
     private applyResponse(response: IDialogResponse): void {
-        if (response.content) {
+        if (response.content !== undefined && response.content !== null && response.content !== '') {
             this.contentView = response.content;
         }
         this.executeActions(response);
@@ -116,15 +129,15 @@ export class BleetDialog extends AbstractDialog {
             this.close();
         }
 
-        if (response.toast) {
+        if (response.toast !== undefined && response.toast !== null) {
             this.ea.publish(Channels.Toaster, <IToaster>{
                 action: ToasterAction.Add,
                 toast: response.toast
             });
         }
-        if (response.ajaxify) {
+        if (response.ajaxify !== undefined && response.ajaxify !== null) {
             this.ea.publish(Channels.Ajaxify, response.ajaxify);
-        } else if (response.redirect) {
+        } else if (response.redirect !== undefined && response.redirect !== null && response.redirect !== '') {
             this.p.window.location.href = response.redirect;
         } else if (refresh === true) {
             this.p.window.location.reload();
