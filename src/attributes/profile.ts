@@ -49,7 +49,7 @@ export class BleetProfileCustomAttribute
     {
         this.logger.trace('detaching');
         this.toggleButton?.removeEventListener('click', this.onClickToggle);
-        if (this.isOpen) {
+        if (this.isOpen === true) {
             this.trapFocusService.stop();
         }
         this.disposable?.dispose();
@@ -62,7 +62,7 @@ export class BleetProfileCustomAttribute
     private onClickToggle = (event: MouseEvent) => {
         this.logger.trace('onClickToggle', event);
         event.preventDefault();
-        if (this.isOpen) {
+        if (this.isOpen === true) {
             this.close();
         } else {
             this.open();
@@ -121,8 +121,8 @@ export class BleetProfileCustomAttribute
 
     private onProfileEvent = (data: IProfile) => {
         this.logger.trace('onProfileEvent', data);
-        const isTargeted = (data.id === undefined || data.id === this.id);
-        if (data.action === ProfileAction.Close && isTargeted && this.isOpen) {
+        const isTargeted = data.id === undefined || data.id === null || data.id === this.id;
+        if (data.action === ProfileAction.Close && isTargeted === true && this.isOpen === true) {
             this.logger.trace('Profile Close action received');
             this.close();
         }
