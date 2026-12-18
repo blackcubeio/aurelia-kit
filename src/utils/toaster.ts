@@ -13,17 +13,19 @@ export interface IToastWithDefaults extends IToast {
 
 /**
  * The defaults of a published toast: an id when none is given, the Info level and icon, no duration (it stays until
- * closed), no reload of the page.
+ * closed), no reload of the page. A value missing, null or empty (0 for the reload) takes its default.
  */
 export function buildToast(toast: IToast): IToastWithDefaults
 {
+    const level = toast.level as string | undefined | null;
+    const icon = toast.icon as string | undefined | null;
     return {
         ...toast,
-        id: toast.id || `toast-${Math.random().toString(36).substring(2, 15)}`,
-        level: toast.level || UiLevel.Info,
-        icon: toast.icon || UiToastIcon.Info,
-        duration: toast.duration || 0,
-        reload: toast.reload || false,
+        id: toast.id !== undefined && toast.id !== null && toast.id !== '' ? toast.id : `toast-${Math.random().toString(36).substring(2, 15)}`,
+        level: level !== undefined && level !== null && level !== '' ? toast.level : UiLevel.Info,
+        icon: icon !== undefined && icon !== null && icon !== '' ? toast.icon as UiToastIcon : UiToastIcon.Info,
+        duration: toast.duration !== undefined && toast.duration !== null ? toast.duration : 0,
+        reload: toast.reload !== undefined && toast.reload !== null && toast.reload !== 0 ? toast.reload : false,
     };
 }
 
