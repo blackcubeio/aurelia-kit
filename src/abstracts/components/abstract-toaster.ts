@@ -7,7 +7,9 @@ import { buildToast, IToastWithDefaults, lowerPopover, raisePopover } from '../.
 
 interface IToastEntry {
     closing: boolean;
+    reload: boolean | number;
     closeTimeout?: number;
+    reloadTimeout?: number;
 }
 
 /**
@@ -18,9 +20,14 @@ interface IToastEntry {
  * popover="manual" (on the root <template> of the template, which Aurelia carries to the host) it is shown again on
  * each toast, so that it passes over a dialog opened by showModal() (top layer), and hidden once the last toast is
  * gone.
+ * A toast can reload the page (reload), as with the attribute: true reloads it once the toast is closed, or after
+ * reloadSecurity when the toast is still there; a number reloads it after that many milliseconds. Closing a toast
+ * (duration) and reloading the page (reload) are two separate things.
  */
 export abstract class AbstractToaster {
     public toasts: IToastWithDefaults[] = [];
+
+    private readonly reloadSecurity: number = 5000; // Milliseconds before the page reloads when the toast is not closed
 
     private entries: Map<string, IToastEntry> = new Map<string, IToastEntry>();
     private disposable?: IDisposable;
@@ -42,6 +49,9 @@ export abstract class AbstractToaster {
         this.entries.forEach((entry) => {
             if (entry.closeTimeout !== undefined) {
                 this.p.clearTimeout(entry.closeTimeout);
+            }
+            if (entry.reloadTimeout !== undefined) {
+                this.p.clearTimeout(entry.reloadTimeout);
             }
         });
     }
@@ -96,7 +106,7 @@ export abstract class AbstractToaster {
      * itself after it.
      */
     private add(toast: IToastWithDefaults): void {
-        const entry: IToastEntry = { closing: false };
+        const entry: IToastEntry = { closing: false, reload: toast.reload };
 
         this.entries.set(toast.id, entry);
         this.toasts = [...this.toasts, toast];
@@ -113,13 +123,22 @@ export abstract class AbstractToaster {
                             this.close(toast.id);
                         }, toast.duration);
                     }
+                    if (toast.reload === true) {
+                        entry.reloadTimeout = this.p.setTimeout(this.reload, this.reloadSecurity);
+                    } else if (typeof toast.reload === 'number') {
+                        entry.reloadTimeout = this.p.setTimeout(this.reload, toast.reload);
+                    }
                     setState(shown, 'toaster', 'show');
                 });
             }
         });
     }
 
+    /**
+     * The toast leaves the list; a toast with reload true reloads the page once it is gone.
+     */
     private remove(id: string): void {
+        const entry = this.entries.get(id);
         this.entries.delete(id);
         this.toasts = this.toasts.filter((toast) => {
             return toast.id !== id;
@@ -127,6 +146,14 @@ export abstract class AbstractToaster {
         if (this.entries.size === 0) {
             lowerPopover(this.element);
         }
+        if (entry !== undefined && entry.reload === true) {
+            this.reload();
+        }
+    }
+
+    private reload = (): void => {
+        this.logger.trace('reload');
+        this.p.window.location.reload();
     }
 
     private findToastElement(id: string): HTMLElement | null {
