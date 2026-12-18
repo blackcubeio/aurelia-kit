@@ -67,10 +67,10 @@ export class TrapFocusService
         this.globalElement = globalElement;
         this.buildFocusableElements();
 
-        if (initialFocusElement && this.focusableElements.includes(initialFocusElement)) {
+        if (initialFocusElement !== undefined && initialFocusElement !== null && this.focusableElements.includes(initialFocusElement) === true) {
             this.lastFocusedElement = initialFocusElement;
         } else {
-            this.lastFocusedElement = this.focusableElements[0] || undefined;
+            this.lastFocusedElement = this.focusableElements.length > 0 ? this.focusableElements[0] : null;
         }
 
         this.logger.trace('start: add keydown listener');
@@ -82,13 +82,14 @@ export class TrapFocusService
         this.target.addEventListener('keydown', this.onKeyDown);
         this.p.document.addEventListener('click', this.onClickOutside);
         this.started = true;
-        if(this.startCallback) {
-            const promise = this.startCallback();
-            if (promise && promise instanceof Promise) {
-                return promise;
+        let started: Promise<unknown> = Promise.resolve();
+        if (this.startCallback !== null) {
+            const startResult = this.startCallback();
+            if (startResult instanceof Promise) {
+                started = startResult;
             }
         }
-        return Promise.resolve();
+        return started;
 
     }
     /**
@@ -98,7 +99,7 @@ export class TrapFocusService
     public stop() {
         this.logger.trace('stop');
         return new Promise((resolve, reject) => {
-            if (this.started) {
+            if (this.started === true) {
                 this.logger.trace('stop: remove keydown listener');
                 this.target?.removeEventListener('keydown', this.onKeyDown);
                 this.p.document.removeEventListener('click', this.onClickOutside);
@@ -115,7 +116,7 @@ export class TrapFocusService
     }
     private cleanup() {
         this.logger.trace('cleanup');
-        if (this.started) {
+        if (this.started === true) {
             this.opener = null;
             this.startCallback = null;
             this.stopCallback = null;
@@ -186,7 +187,7 @@ export class TrapFocusService
     private onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Tab') {
             event.preventDefault();
-            if (event.shiftKey) {
+            if (event.shiftKey === true) {
                 this.focusPreviousElement(true);
             } else {
                 this.focusNextElement(true);
@@ -204,9 +205,9 @@ export class TrapFocusService
     };
     private onClickOutside = (event: MouseEvent) => {
         this.logger.trace('onClickOutside', event);
-        if (this.started && this.globalElement && event.target) {
+        if (this.started === true && this.globalElement !== null && event.target !== null) {
             this.logger.trace('onClickOutside: checking if click is outside globalElement', event.target, this.globalElement);
-            if (!this.globalElement.contains(event.target as Node)) {
+            if (this.globalElement.contains(event.target as Node) === false) {
                 this.stop();
             }
         }
