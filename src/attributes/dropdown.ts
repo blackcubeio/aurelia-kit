@@ -54,7 +54,7 @@ export class BleetDropdownCustomAttribute {
         this.searchInput = this.element.querySelector('[data-dropdown=search]') as HTMLInputElement;
         this.emptyMessage = this.element.querySelector('[data-dropdown=empty]') as HTMLElement;
         this.countTemplate = this.element.querySelector('template[data-dropdown=count]');
-        this.isMultiple = this.select?.multiple || false;
+        this.isMultiple = this.select !== undefined && this.select !== null ? this.select.multiple : false;
         this.withTags = this.tagTemplate !== null;
     }
 
@@ -64,29 +64,29 @@ export class BleetDropdownCustomAttribute {
     public attached()
     {
         this.logger.trace('attached');
-        if (!this.itemsPlace) {
+        if (this.itemsPlace === undefined || this.itemsPlace === null) {
             throw new Error('Items place element not found');
         }
-        if (!this.itemsPlace.id) {
+        if (this.itemsPlace.id === '') {
             this.itemsPlace.id = `data-dropdown-items-${Math.random().toString(36).substring(2, 15)}`;
         }
-        if (!this.select?.options) {
+        if (this.select === undefined || this.select === null) {
             throw new Error('Select options not found');
         }
-        if (!this.optionTemplate) {
+        if (this.optionTemplate === undefined || this.optionTemplate === null) {
             throw new Error('Option template not found');
         }
-        if (!this.button) {
+        if (this.button === undefined || this.button === null) {
             throw new Error('Button element not found');
         }
-        if (!this.buttonText && !this.tagsContainer) {
+        if ((this.buttonText === undefined || this.buttonText === null) && (this.tagsContainer === undefined || this.tagsContainer === null)) {
             throw new Error('Button text or tags container element not found');
         }
         if (this.select.options.length > 0) {
             this.preparePanel();
         }
         this.selectObserver = new MutationObserver(() => {
-            if (this.select && this.select.options.length > 0) {
+            if (this.select !== undefined && this.select !== null && this.select.options.length > 0) {
                 this.preparePanel();
             }
         });
@@ -101,7 +101,7 @@ export class BleetDropdownCustomAttribute {
         this.searchInput?.addEventListener('input', this.onSearchInput);
         this.select.addEventListener('change', this.onSelectChange);
 
-        if (this.withTags) {
+        if (this.withTags === true) {
             this.tagsContainer?.addEventListener('click', this.onClickRemoveTag);
         }
     }
@@ -115,21 +115,21 @@ export class BleetDropdownCustomAttribute {
         this.itemsPlace?.removeEventListener('click', this.onClickToggleItem);
         this.searchInput?.removeEventListener('input', this.onSearchInput);
         this.select?.removeEventListener('change', this.onSelectChange);
-        if (this.withTags) {
+        if (this.withTags === true) {
             this.tagsContainer?.removeEventListener('click', this.onClickRemoveTag);
         }
     }
 
     private onClickToggleMenu = (event: MouseEvent) => {
         this.logger.trace('onClick', event);
-        let result: Promise<unknown> | undefined;
+        let toggled: Promise<unknown> = Promise.resolve();
         if ((event.target as HTMLElement).closest('[data-dropdown=tag-remove]') === null) {
             event.preventDefault();
             if (this.select?.disabled !== true) {
-                result = this.toggleMenu();
+                toggled = this.toggleMenu();
             }
         }
-        return result;
+        return toggled;
     }
 
     /**
@@ -141,32 +141,32 @@ export class BleetDropdownCustomAttribute {
 
     private onClickRemoveTag = (event: MouseEvent) => {
         const removeButton = (event.target as HTMLElement).closest('[data-dropdown=tag-remove]');
-        if (!removeButton) return;
+        if (removeButton !== null) {
+            event.preventDefault();
+            event.stopPropagation();
 
-        event.preventDefault();
-        event.stopPropagation();
+            const tagElement = removeButton.closest('[data-tag-value]') as HTMLElement | null;
+            if (tagElement !== null) {
+                const value = tagElement.dataset.tagValue;
 
-        const tagElement = removeButton.closest('[data-tag-value]') as HTMLElement;
-        if (!tagElement) return;
+                Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
+                    if (option.value === value) {
+                        option.selected = false;
+                    }
+                });
 
-        const value = tagElement.dataset.tagValue;
+                this.select?.dispatchEvent(new Event('change', { bubbles: true }));
 
-        Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-            if (option.value == value) {
-                option.selected = false;
+                this.swapItemClasses();
+                this.updateDisplay();
             }
-        });
-
-        this.select?.dispatchEvent(new Event('change', { bubbles: true }));
-
-        this.swapItemClasses();
-        this.updateDisplay();
+        }
     }
 
     private onStopTrapFocus = () => {
         this.logger.trace('onStopTrapFocus');
         this.itemsPlace!.hidden = true;
-        if (this.searchInput) {
+        if (this.searchInput !== undefined && this.searchInput !== null) {
             this.searchInput.value = '';
             this.filterItems('');
         }
@@ -182,40 +182,46 @@ export class BleetDropdownCustomAttribute {
      * The panel itself comes into view first: at the bottom of a dialog it opens under the edge of the screen, and
      * stayed there until the reader scrolled the dialog.
      */
-    private toggleMenu = () => {
+    private toggleMenu = (): Promise<unknown> => {
         const isClosed = this.itemsPlace?.hidden;
-        return new Promise((resolve) => {
-            if (isClosed) {
-                (this.button as HTMLButtonElement).ariaExpanded = 'true';
+        let toggled: Promise<unknown>;
+        if (isClosed === true) {
+            (this.button as HTMLButtonElement).ariaExpanded = 'true';
 
-                const initialFocus = this.searchInput || this.itemsPlace?.querySelector('[aria-selected="true"]') as HTMLElement;
-
-                return this.trapFocusService.start(
-                    this.button as HTMLButtonElement,
-                    this.itemsPlace as HTMLElement,
-                    this.element,
-                    undefined,
-                    this.onStopTrapFocus,
-                    initialFocus
-                )
-                    .then(() => {
-                        this.logger.trace('toggleMenu opened');
-                        this.itemsPlace!.hidden = false;
-                        this.itemsPlace!.scrollIntoView({ block: 'nearest' });
-                        (this.itemsPlace?.querySelector('[aria-selected="true"]') as HTMLElement | null)
-                            ?.scrollIntoView({ block: 'nearest' });
-                        resolve(void 0);
-                    });
+            let initialFocus: HTMLElement | undefined = undefined;
+            if (this.searchInput !== undefined && this.searchInput !== null) {
+                initialFocus = this.searchInput;
             } else {
-                (this.button as HTMLButtonElement).ariaExpanded = 'false';
-                return this.trapFocusService.stop()
-                    .then(() => {
-                        this.logger.trace('toggleMenu closed');
-                        this.itemsPlace!.hidden = true;
-                        resolve(void 0);
-                    });
+                const selectedItem = this.itemsPlace?.querySelector<HTMLElement>('[aria-selected="true"]');
+                if (selectedItem !== undefined && selectedItem !== null) {
+                    initialFocus = selectedItem;
+                }
             }
-        });
+
+            toggled = this.trapFocusService.start(
+                this.button as HTMLButtonElement,
+                this.itemsPlace as HTMLElement,
+                this.element,
+                undefined,
+                this.onStopTrapFocus,
+                initialFocus
+            )
+                .then(() => {
+                    this.logger.trace('toggleMenu opened');
+                    this.itemsPlace!.hidden = false;
+                    this.itemsPlace!.scrollIntoView({ block: 'nearest' });
+                    (this.itemsPlace?.querySelector('[aria-selected="true"]') as HTMLElement | null)
+                        ?.scrollIntoView({ block: 'nearest' });
+                });
+        } else {
+            (this.button as HTMLButtonElement).ariaExpanded = 'false';
+            toggled = this.trapFocusService.stop()
+                .then(() => {
+                    this.logger.trace('toggleMenu closed');
+                    this.itemsPlace!.hidden = true;
+                });
+        }
+        return toggled;
     }
 
     /**
@@ -224,32 +230,33 @@ export class BleetDropdownCustomAttribute {
     private onClickToggleItem = (event: MouseEvent) => {
         this.logger.trace('onClickItem', event);
         event.preventDefault();
-        const element = (event.target as HTMLElement).closest('[data-value]') as HTMLElement;
-        if (!element) return;
-        if (element.getAttribute('aria-disabled') === 'true') return;
+        const element = (event.target as HTMLElement).closest('[data-value]') as HTMLElement | null;
+        let chosen: Promise<unknown> = Promise.resolve();
+        if (element !== null && element.getAttribute('aria-disabled') !== 'true') {
+            const clickedValue = element.dataset.value;
 
-        const clickedValue = element.dataset.value;
+            if (this.isMultiple === true) {
+                Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
+                    if (option.value === clickedValue) {
+                        option.selected = option.selected === false;
+                    }
+                });
 
-        if (this.isMultiple) {
-            Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-                if (option.value == clickedValue) {
-                    option.selected = !option.selected;
-                }
-            });
+                this.select?.dispatchEvent(new Event('change', { bubbles: true }));
 
-            this.select?.dispatchEvent(new Event('change', { bubbles: true }));
+                this.swapItemClasses();
+                this.updateDisplay();
+            } else {
+                Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
+                    option.selected = option.value === clickedValue;
+                });
 
-            this.swapItemClasses();
-            this.updateDisplay();
-        } else {
-            Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-                option.selected = option.value == clickedValue;
-            });
+                this.select?.dispatchEvent(new Event('change', { bubbles: true }));
 
-            this.select?.dispatchEvent(new Event('change', { bubbles: true }));
-
-            this.synchSelect();
+                chosen = this.synchSelect();
+            }
         }
+        return chosen;
     }
 
     private onSearchInput = (event: Event) => {
@@ -262,37 +269,41 @@ export class BleetDropdownCustomAttribute {
         let visibleCount = 0;
 
         this.itemsContainer?.querySelectorAll('[data-value]').forEach((item) => {
-            const text = item.querySelector('[data-dropdown=item-text]')?.textContent?.toLowerCase() || '';
-            const isVisible = normalizedQuery === '' || text.includes(normalizedQuery);
+            const itemText = item.querySelector('[data-dropdown=item-text]');
+            const text = itemText !== null && itemText.textContent !== null ? itemText.textContent.toLowerCase() : '';
+            const isVisible = normalizedQuery === '' || text.includes(normalizedQuery) === true;
 
-            (item as HTMLElement).hidden = !isVisible;
-            if (isVisible) {
+            (item as HTMLElement).hidden = isVisible === false;
+            if (isVisible === true) {
                 visibleCount++;
             }
         });
 
-        if (this.emptyMessage) {
-            this.emptyMessage.hidden = !(visibleCount === 0 && normalizedQuery !== '');
+        if (this.emptyMessage !== undefined && this.emptyMessage !== null) {
+            this.emptyMessage.hidden = (visibleCount === 0 && normalizedQuery !== '') === false;
         }
 
         this.updateGroupVisibility();
     }
 
+    /**
+     * A group is hidden when no item follows it, up to the next group, is visible.
+     */
     private updateGroupVisibility() {
-        if (!this.itemsContainer) return;
-        const groups = this.itemsContainer.querySelectorAll('[data-dropdown=group]');
-        groups.forEach((group) => {
-            let hasVisible = false;
-            let sibling = group.nextElementSibling;
-            while (sibling && !sibling.matches('[data-dropdown=group]')) {
-                if (!(sibling as HTMLElement).hidden) {
-                    hasVisible = true;
-                    break;
+        if (this.itemsContainer !== undefined && this.itemsContainer !== null) {
+            const groups = this.itemsContainer.querySelectorAll('[data-dropdown=group]');
+            groups.forEach((group) => {
+                let hasVisible = false;
+                let sibling = group.nextElementSibling;
+                while (hasVisible === false && sibling !== null && sibling.matches('[data-dropdown=group]') === false) {
+                    if ((sibling as HTMLElement).hidden === false) {
+                        hasVisible = true;
+                    }
+                    sibling = sibling.nextElementSibling;
                 }
-                sibling = sibling.nextElementSibling;
-            }
-            (group as HTMLElement).hidden = !hasVisible;
-        });
+                (group as HTMLElement).hidden = hasVisible === false;
+            });
+        }
     }
 
     private synchSelect() {
@@ -302,7 +313,7 @@ export class BleetDropdownCustomAttribute {
     }
 
     private updateDisplay() {
-        if (this.withTags) {
+        if (this.withTags === true) {
             this.updateTags();
         } else {
             this.updateButtonText();
@@ -318,7 +329,7 @@ export class BleetDropdownCustomAttribute {
 
         if (selectedOptions.length === 0) {
             const placeholder = Array.from((this.select as HTMLSelectElement).options).find(opt => opt.value === '');
-            (this.buttonText as HTMLElement).innerHTML = placeholder?.innerHTML || '';
+            (this.buttonText as HTMLElement).innerHTML = placeholder !== undefined ? placeholder.innerHTML : '';
         } else if (selectedOptions.length === 1) {
             (this.buttonText as HTMLElement).innerHTML = selectedOptions[0].innerHTML;
         } else {
@@ -329,50 +340,52 @@ export class BleetDropdownCustomAttribute {
     }
 
     private updateTags() {
-        if (!this.tagsContainer || !this.tagTemplate) return;
+        const tagsContainer = this.tagsContainer;
+        const tagTemplate = this.tagTemplate;
+        if (tagsContainer !== undefined && tagsContainer !== null && tagTemplate !== undefined && tagTemplate !== null) {
+            const selectedOptions = Array.from((this.select as HTMLSelectElement).options).filter(opt => opt.selected === true && opt.value !== '');
 
-        const selectedOptions = Array.from((this.select as HTMLSelectElement).options).filter(opt => opt.selected && opt.value !== '');
+            tagsContainer.querySelectorAll('[data-tag-value]').forEach(tag => tag.remove());
 
-        this.tagsContainer.querySelectorAll('[data-tag-value]').forEach(tag => tag.remove());
+            if (this.placeholder !== undefined && this.placeholder !== null) {
+                this.placeholder.hidden = selectedOptions.length > 0;
+            }
 
-        if (this.placeholder) {
-            this.placeholder.hidden = selectedOptions.length > 0;
+            selectedOptions.forEach((option) => {
+                const tagFragment = tagTemplate.content.cloneNode(true) as DocumentFragment;
+                const tagElement = tagFragment.querySelector('[data-tag-value]') as HTMLElement;
+                const tagText = tagFragment.querySelector('[data-dropdown=tag-text]') as HTMLElement;
+
+                tagElement.dataset.tagValue = option.value;
+                tagText.textContent = option.textContent;
+
+                tagsContainer.appendChild(tagFragment);
+            });
         }
-
-        selectedOptions.forEach((option) => {
-            const tagFragment = this.tagTemplate!.content.cloneNode(true) as DocumentFragment;
-            const tagElement = tagFragment.querySelector('[data-tag-value]') as HTMLElement;
-            const tagText = tagFragment.querySelector('[data-dropdown=tag-text]') as HTMLElement;
-
-            tagElement.dataset.tagValue = option.value;
-            tagText.textContent = option.textContent;
-
-            this.tagsContainer?.appendChild(tagFragment);
-        });
     }
 
     private swapItemClasses() {
         Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-            const item = this.itemsContainer?.querySelector(`[data-value="${CSS.escape(option.value)}"]`) as HTMLElement;
-            if (!item) return;
+            const item = this.itemsContainer?.querySelector(`[data-value="${CSS.escape(option.value)}"]`) as HTMLElement | null | undefined;
+            if (item !== undefined && item !== null) {
+                const checkmark = item.querySelector('[data-dropdown=item-check]') as HTMLElement | null;
 
-            const checkmark = item.querySelector('[data-dropdown=item-check]') as HTMLElement | null;
+                if (option.selected === true) {
+                    setState(item, 'dropdown', 'show');
+                    if (checkmark !== null) {
+                        setState(checkmark, 'dropdown', 'show');
+                    }
 
-            if (option.selected) {
-                setState(item, 'dropdown', 'show');
-                if (checkmark) {
-                    setState(checkmark, 'dropdown', 'show');
+                    item.setAttribute('aria-selected', 'true');
+                    this.button?.setAttribute('aria-activedescendant', item.id);
+                } else {
+                    setState(item, 'dropdown', 'hide');
+                    if (checkmark !== null) {
+                        setState(checkmark, 'dropdown', 'hide');
+                    }
+
+                    item.setAttribute('aria-selected', 'false');
                 }
-
-                item.setAttribute('aria-selected', 'true');
-                this.button?.setAttribute('aria-activedescendant', item.id);
-            } else {
-                setState(item, 'dropdown', 'hide');
-                if (checkmark) {
-                    setState(checkmark, 'dropdown', 'hide');
-                }
-
-                item.setAttribute('aria-selected', 'false');
             }
         });
 
@@ -381,10 +394,10 @@ export class BleetDropdownCustomAttribute {
 
     private preparePanel() {
         this.logger.trace('preparePanel');
-        if (!this.select) {
+        if (this.select === undefined || this.select === null) {
             throw new Error('Select element not found');
         }
-        if (this.itemsContainer) {
+        if (this.itemsContainer !== undefined && this.itemsContainer !== null) {
             this.itemsContainer.innerHTML = '';
         }
 
@@ -419,7 +432,7 @@ export class BleetDropdownCustomAttribute {
         itemValue.dataset.value = option.value;
         itemText.innerHTML = option.innerHTML;
 
-        if (option.disabled) {
+        if (option.disabled === true) {
             button.disabled = true;
             button.setAttribute('aria-disabled', 'true');
             const disabledClasses = (button.getAttribute('data-dropdown-disabled') ?? '').split(' ').filter((c) => c !== '');
@@ -430,12 +443,13 @@ export class BleetDropdownCustomAttribute {
     }
 
     private appendGroupHeader(label: string) {
-        if (!this.groupTemplate) return;
-        const fragment = this.groupTemplate.content.cloneNode(true) as DocumentFragment;
-        const groupLabel = fragment.querySelector('[data-dropdown=group-label]') as HTMLElement | null;
-        if (groupLabel) {
-            groupLabel.textContent = label;
+        if (this.groupTemplate !== undefined && this.groupTemplate !== null) {
+            const fragment = this.groupTemplate.content.cloneNode(true) as DocumentFragment;
+            const groupLabel = fragment.querySelector('[data-dropdown=group-label]') as HTMLElement | null;
+            if (groupLabel !== null) {
+                groupLabel.textContent = label;
+            }
+            this.itemsContainer?.append(fragment);
         }
-        this.itemsContainer?.append(fragment);
     }
 }
