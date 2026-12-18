@@ -35,7 +35,7 @@ export class BleetPopoverTriggerCustomAttribute {
         this.ea.publish(Channels.Popover, <IPopover>{
             id: this.id,
             action: PopoverAction.Open,
-            rect: this.absolute ? this.element.getBoundingClientRect() : undefined,
+            rect: this.absolute === true ? this.element.getBoundingClientRect() : undefined,
         });
     };
 
