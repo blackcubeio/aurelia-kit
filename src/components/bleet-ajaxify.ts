@@ -40,90 +40,98 @@ export class BleetAjaxify {
         return this.element.querySelector('form') ?? this.element.closest('form');
     }
 
-    private onEvent = (data: IAjaxify) => {
+    /**
+     * Only the events of its id: an event without id, or with an empty one, reaches no zone.
+     */
+    private onEvent = (data: IAjaxify): Promise<void> => {
         this.logger.trace('onEvent', data);
-        if (!(data.id && data.id == this.id)) {
-            return;
-        }
+        const isTargeted = data.id !== undefined && data.id !== '' && data.id === this.id;
+        let handled: Promise<void> = Promise.resolve();
 
-        if (data.action === AjaxifyAction.Refresh) {
-            this.handleRefresh(data);
-        } else if (data.action === AjaxifyAction.Run) {
-            this.handleRun(data);
+        if (isTargeted === true) {
+            if (data.action === AjaxifyAction.Refresh) {
+                handled = this.handleRefresh(data);
+            } else if (data.action === AjaxifyAction.Run) {
+                handled = this.handleRun(data);
+            }
         }
+        return handled;
     }
 
     /**
      * Refresh: GET to fetch fresh content (existing behavior).
      */
-    private handleRefresh(data: IAjaxify): void {
-        const url = data.url ? data.url : this.url;
-        if (!url || url.length <= 1) {
-            return;
+    private handleRefresh(data: IAjaxify): Promise<void> {
+        const url = data.url !== undefined && data.url !== '' ? data.url : this.url;
+        let refreshed: Promise<void> = Promise.resolve();
+
+        if (url !== undefined && url.length > 1) {
+            this.logger.debug(`Refresh id=${this.id} from url=${url}`);
+
+            refreshed = this.apiService
+                .url(url)
+                .withInputCodec(AjaxifyCodec.codec)
+                .toText()
+                .get<string>()
+                .then((response) => {
+                    this.logger.debug(`Received for id=${this.id}`);
+                    this.ajaxedView = response.body;
+                })
+                .catch((error: unknown) => {
+                    this.logger.error(`Error for id=${this.id}: `, error);
+                });
         }
-
-        this.logger.debug(`Refresh id=${this.id} from url=${url}`);
-
-        this.apiService
-            .url(url)
-            .withInputCodec(AjaxifyCodec.codec)
-            .toText()
-            .get<string>()
-            .then((response) => {
-                this.logger.debug(`Received for id=${this.id}`);
-                this.ajaxedView = response.body;
-            })
-            .catch((error) => {
-                this.logger.error(`Error for id=${this.id}: `, error);
-            });
+        return refreshed;
     }
 
     /**
      * Run: collect form data (or use provided body) and send with the specified method.
      * URL fallback: event url -> component url -> closest form action.
      */
-    private handleRun(data: IAjaxify): void {
-        let url = data.url || this.url;
-        if (!url || url.length <= 1) {
+    private handleRun(data: IAjaxify): Promise<void> {
+        let url = data.url !== undefined && data.url !== '' ? data.url : this.url;
+        let ran: Promise<void> = Promise.resolve();
+        if (url === undefined || url.length <= 1) {
             const form = this.findForm();
-            if (form) {
+            if (form !== null) {
                 url = form.action;
             }
         }
-        if (!url || url.length <= 1) {
-            this.logger.warn(`No URL found for Run id=${this.id}`);
-            return;
-        }
 
-        const method = (data.method || 'POST').toUpperCase();
-        this.logger.debug(`Run id=${this.id} method=${method} url=${url}`);
+        if (url !== undefined && url.length > 1) {
+            const method = (data.method !== undefined && data.method !== '' ? data.method : 'POST').toUpperCase();
+            this.logger.debug(`Run id=${this.id} method=${method} url=${url}`);
 
-        let builder = this.apiService
-            .url(url)
-            .withInputCodec(AjaxifyCodec.codec)
-            .toText();
+            let builder = this.apiService
+                .url(url)
+                .withInputCodec(AjaxifyCodec.codec)
+                .toText();
 
-        if (data.body !== undefined) {
-            if (data.body instanceof FormData) {
-                builder = builder.fromMultipart(data.body);
+            if (data.body !== undefined) {
+                if (data.body instanceof FormData) {
+                    builder = builder.fromMultipart(data.body);
+                } else {
+                    builder = builder.fromJson(data.body);
+                }
             } else {
-                builder = builder.fromJson(data.body);
+                const form = this.findForm();
+                if (form !== null) {
+                    builder = builder.fromMultipart(new FormData(form));
+                }
             }
-        } else {
-            const form = this.findForm();
-            if (form) {
-                builder = builder.fromMultipart(new FormData(form));
-            }
-        }
 
-        builder
-            .request<string>(method)
-            .then((response) => {
-                this.logger.debug(`Received for id=${this.id}`);
-                this.ajaxedView = response.body;
-            })
-            .catch((error) => {
-                this.logger.error(`Error for id=${this.id}: `, error);
-            });
+            ran = builder
+                .request<string>(method)
+                .then((response) => {
+                    this.logger.debug(`Received for id=${this.id}`);
+                    this.ajaxedView = response.body;
+                })
+                .catch((error: unknown) => {
+                    this.logger.error(`Error for id=${this.id}: `, error);
+                });
+        } else {
+            this.logger.warn(`No URL found for Run id=${this.id}`);
+        }
+        return ran;
     }
 }
