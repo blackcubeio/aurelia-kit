@@ -46,7 +46,7 @@ export class BleetAjaxify {
      */
     private onEvent = (data: IAjaxify): Promise<void> => {
         this.logger.trace('onEvent', data);
-        const isTargeted = data.id !== undefined && data.id !== '' && data.id === this.id;
+        const isTargeted = data.id !== undefined && data.id !== null && data.id !== '' && data.id === this.id;
         let handled: Promise<void> = Promise.resolve();
 
         if (isTargeted === true) {
