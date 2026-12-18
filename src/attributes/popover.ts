@@ -7,15 +7,15 @@ import {setState} from '../utils/state-classes';
  * Popover positioned next to the rectangle given by its trigger; shown and hidden with
  * data-popover-show / data-popover-hide of its markup.
  */
-@customAttribute({name: 'bleet-popover', defaultProperty: 'id'})
-export class BleetPopoverCustomAttribute {
+@customAttribute({name: 'blak-popover', defaultProperty: 'id'})
+export class BlakPopoverCustomAttribute {
     @bindable id: string = '';
 
     private isOpen: boolean = false;
     private subscription: IDisposable | null = null;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-popover'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-popover'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),

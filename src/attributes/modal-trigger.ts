@@ -6,14 +6,14 @@ import {IModal} from '../interfaces/event-aggregator';
  * Click on the element: publishes ModalAction.Toggle on Channels.Modal with the id and url of the dialog to open
  * (rendered by Bleet::modal($id)->trigger($url) / Bleet::drawer($id)->trigger($url)).
  */
-@customAttribute({ name: 'bleet-modal-trigger', defaultProperty: 'id' })
-export class BleetModalTriggerCustomAttribute {
+@customAttribute({ name: 'blak-modal-trigger', defaultProperty: 'id' })
+export class BlakModalTriggerCustomAttribute {
 
     @bindable id: string = '';
     @bindable() url: string = '';
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-modal-trigger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-modal-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
     ) {

@@ -2,7 +2,7 @@ import {UiLevel, UiToastIcon} from '../enums/event-aggregator';
 import {IToast} from '../interfaces/event-aggregator';
 
 /**
- * A toast with its defaults filled, the same for the bleet-toaster attribute and AbstractToaster.
+ * A toast with its defaults filled, the same for the blak-toaster attribute and AbstractToaster.
  */
 export interface IToastWithDefaults extends IToast {
     id: string;

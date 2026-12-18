@@ -10,8 +10,8 @@ import {setState} from '../utils/state-classes';
  * [data-profile=panel] (hidden attribute, then data-profile-show / data-profile-hide classes
  * of the panel) and traps the focus while it is open.
  */
-@customAttribute({ name: 'bleet-profile', defaultProperty: 'id' })
-export class BleetProfileCustomAttribute
+@customAttribute({ name: 'blak-profile', defaultProperty: 'id' })
+export class BlakProfileCustomAttribute
 {
 
     @bindable id: string = '';
@@ -21,7 +21,7 @@ export class BleetProfileCustomAttribute
     private isOpen: boolean = false;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-profile'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-profile'),
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly transitionService: ITransitionService = resolve(ITransitionService),

@@ -23,8 +23,8 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * THE NAVIGATION, IN A BROWSER — `bleet-menu`, `bleet-burger`, `bleet-profile`, `bleet-tabs`, `bleet-badge`,
- * `bleet-pager` and an element of a SPA extending `AbstractPager`, on the markup of the contract of the kit: the real
+ * THE NAVIGATION, IN A BROWSER — `blak-menu`, `blak-burger`, `blak-profile`, `blak-tabs`, `blak-badge`,
+ * `blak-pager` and an element of a SPA extending `AbstractPager`, on the markup of the contract of the kit: the real
  * focus, the real keyboard, the real localStorage. No mock.
  */
 
@@ -50,10 +50,10 @@ function focusedOf(page: IMounted): Element | null {
     return page.platform.document.activeElement;
 }
 
-describe('bleet-menu and bleet-burger', () => {
-    const MENU = '<div bleet-overlay hidden class="fixed inset-0 fade opacity-0" data-overlay-show="opacity-100" data-overlay-hide="opacity-0" data-test="overlay"></div>'
-        + '<button type="button" bleet-burger data-test="burger">Menu</button>'
-        + '<aside bleet-menu class="fixed fade opacity-0" data-menu-show="opacity-100" data-menu-hide="opacity-0"'
+describe('blak-menu and blak-burger', () => {
+    const MENU = '<div blak-overlay hidden class="fixed inset-0 fade opacity-0" data-overlay-show="opacity-100" data-overlay-hide="opacity-0" data-test="overlay"></div>'
+        + '<button type="button" blak-burger data-test="burger">Menu</button>'
+        + '<aside blak-menu class="fixed fade opacity-0" data-menu-show="opacity-100" data-menu-hide="opacity-0"'
         + ' data-menu-page-show="menu-open" data-menu-page-hide="menu-closed" aria-hidden="true" data-test="menu">'
         + '<button type="button" data-menu="close" data-test="close">x</button>'
         + '<a href="#home" data-test="link">Home</a>'
@@ -260,8 +260,8 @@ describe('bleet-menu and bleet-burger', () => {
     });
 });
 
-describe('bleet-profile', () => {
-    const PROFILE = '<div bleet-profile="me" data-test="profile">'
+describe('blak-profile', () => {
+    const PROFILE = '<div blak-profile="me" data-test="profile">'
         + '<button type="button" data-profile="toggle" aria-haspopup="menu" aria-expanded="false" data-test="toggle">Me</button>'
         + '<div data-profile="panel" hidden class="fade opacity-0" data-profile-show="opacity-100" data-profile-hide="opacity-0" data-test="panel">'
         + '<a href="#account" data-test="account">Account</a>'
@@ -410,8 +410,8 @@ describe('bleet-profile', () => {
     });
 });
 
-describe('bleet-tabs', () => {
-    const TABS = '<div bleet-tabs>'
+describe('blak-tabs', () => {
+    const TABS = '<div blak-tabs>'
         + '<select data-tabs="select" data-test="select"><option value="0" selected>Profile</option><option value="1">Settings</option></select>'
         + '<nav>'
         + '<button type="button" role="tab" data-tabs="tab-0" aria-selected="true" class="tab active" data-test="tab-0">Profile</button>'
@@ -452,9 +452,9 @@ describe('bleet-tabs', () => {
     });
 });
 
-describe('bleet-badge', () => {
+describe('blak-badge', () => {
     it('a click on [data-badge=remove] publishes BadgeAction.Remove with its id, then removes the badge', () => {
-        const markup = '<span bleet-badge="tag-1" data-test="badge">PHP<button type="button" data-badge="remove" data-test="remove">x</button></span>';
+        const markup = '<span blak-badge="tag-1" data-test="badge">PHP<button type="button" data-badge="remove" data-test="remove">x</button></span>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -469,9 +469,9 @@ describe('bleet-badge', () => {
     });
 });
 
-describe('bleet-pager', () => {
+describe('blak-pager', () => {
     it('changing [data-pager=select] clicks the link of the chosen page', () => {
-        const markup = '<nav bleet-pager>'
+        const markup = '<nav blak-pager>'
             + '<a href="#page-1" data-pager="page-1" data-test="page-1">1</a>'
             + '<a href="#page-2" data-pager="page-2" data-test="page-2">2</a>'
             + '<select data-pager="select" data-test="select"><option value="1" selected>1</option><option value="2">2</option></select>'
@@ -525,7 +525,7 @@ describe('AbstractPager (SPA)', () => {
         };
     }
 
-    const MARKUP = '<app-pager pagination.bind="pagination" bleet-page.trigger="onChangePage($event)"></app-pager>';
+    const MARKUP = '<app-pager pagination.bind="pagination" blak-page.trigger="onChangePage($event)"></app-pager>';
 
     /** The numbers rendered. */
     function numbersOf(page: IMounted): string[] {
@@ -561,7 +561,7 @@ describe('AbstractPager (SPA)', () => {
         });
     });
 
-    it('a number clicked announces bleet-page with the page in its detail; the current page announces nothing', () => {
+    it('a number clicked announces blak-page with the page in its detail; the current page announces nothing', () => {
         const list = listPage({ limit: 10, currentPage: 1, totalPages: 3, totalCount: 25 });
 
         return mount(MARKUP, [AppPager], list).then((page) => {

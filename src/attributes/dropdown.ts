@@ -10,8 +10,8 @@ import {setState} from '../utils/state-classes';
  * disabled option gets the data-dropdown-disabled classes of its item. [data-dropdown=search] filters the items
  * (hidden attribute) and shows [data-dropdown=empty] when nothing matches.
  */
-@customAttribute('bleet-dropdown')
-export class BleetDropdownCustomAttribute {
+@customAttribute('blak-dropdown')
+export class BlakDropdownCustomAttribute {
 
     private select?: HTMLSelectElement;
     private button?: HTMLButtonElement;
@@ -31,7 +31,7 @@ export class BleetDropdownCustomAttribute {
     private selectObserver?: MutationObserver;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-dropdown'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-dropdown'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly trapFocusService: ITrapFocusService = resolve(ITrapFocusService),
         private readonly p: IPlatform = resolve(IPlatform),
@@ -426,7 +426,7 @@ export class BleetDropdownCustomAttribute {
         const button = item.querySelector('button') as HTMLButtonElement;
 
         button.role = 'option';
-        button.id = `bleet-option-${option.value}-${Math.random().toString(36).substring(2, 9)}`;
+        button.id = `blak-option-${option.value}-${Math.random().toString(36).substring(2, 9)}`;
 
         const itemText = item.querySelector('[data-dropdown=item-text]') as HTMLElement;
         const itemValue = item.querySelector('[data-value]') as HTMLElement;

@@ -106,8 +106,8 @@ export abstract class AbstractDialog {
 
     /**
      * Escape: the browser would close the dialog at once, the hide transition runs instead. A cancel bubbling from
-     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (bleet-dropdown,
-     * bleet-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
+     * an <input type="file"> (file chooser dismissed) is not for the dialog. A menu open inside (blak-dropdown,
+     * blak-profile: aria-expanded) is closed first, by its own button: the dialog stays, and what was typed in it.
      */
     private onCancelEvent = (event: Event): void => {
         if (event.target === this.dialogElement) {

@@ -12,7 +12,7 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * THE TOASTS, IN A BROWSER — `bleet-toaster`, `bleet-toast`, `bleet-toaster-trigger` and an element of a SPA extending
+ * THE TOASTS, IN A BROWSER — `blak-toaster`, `blak-toast`, `blak-toaster-trigger` and an element of a SPA extending
  * `AbstractToaster`, on the markup of the contract of the kit. The reload of the page (`reload`) is not played here: it
  * would leave the page of the tests. No mock.
  */
@@ -40,7 +40,7 @@ function cardTemplate(level: string): string {
         + '</div></template>';
 }
 
-const TOASTER = '<div bleet-toaster popover="manual" data-test="toaster">'
+const TOASTER = '<div blak-toaster popover="manual" data-test="toaster">'
     + cardTemplate(UiLevel.Success)
     + cardTemplate(UiLevel.Info)
     + '<template data-toaster="icon-' + UiToastIcon.Success + '"><svg data-test="icon-success"></svg></template>'
@@ -57,7 +57,7 @@ function addToast(page: IMounted, toast: object): void {
     page.ea.publish(Channels.Toaster, <IToaster>{ action: ToasterAction.Add, toast });
 }
 
-describe('bleet-toaster', () => {
+describe('blak-toaster', () => {
     it('Add clones the card of the level, puts the icon, the title and the HTML content, shows the container and the card', () => {
         return mount(TOASTER).then((page) => {
             mounted = page;
@@ -183,9 +183,9 @@ describe('bleet-toaster', () => {
     });
 });
 
-describe('bleet-toast', () => {
+describe('blak-toast', () => {
     it('publishes its toast once the page is loaded: the toaster shows it, and closes it after its duration', () => {
-        const markup = TOASTER + '<div hidden bleet-toast="level: success; icon: check-circle; title: Loaded; content: Done; duration: 300"></div>';
+        const markup = TOASTER + '<div hidden blak-toast="level: success; icon: check-circle; title: Loaded; content: Done; duration: 300"></div>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -206,9 +206,9 @@ describe('bleet-toast', () => {
     });
 });
 
-describe('bleet-toaster-trigger', () => {
+describe('blak-toaster-trigger', () => {
     it('a click publishes its toast, with the defaults of the attribute', () => {
-        const markup = '<button type="button" bleet-toaster-trigger="level: success; title: Saved; content: Saved!" data-test="trigger">Save</button>';
+        const markup = '<button type="button" blak-toaster-trigger="level: success; title: Saved; content: Saved!" data-test="trigger">Save</button>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -224,7 +224,7 @@ describe('bleet-toaster-trigger', () => {
     });
 
     it('each click publishes a new toast: the toaster shows them all', () => {
-        const markup = TOASTER + '<button type="button" bleet-toaster-trigger="level: info; content: Again" data-test="trigger">Again</button>';
+        const markup = TOASTER + '<button type="button" blak-toaster-trigger="level: info; content: Again" data-test="trigger">Again</button>';
 
         return mount(markup).then((page) => {
             mounted = page;

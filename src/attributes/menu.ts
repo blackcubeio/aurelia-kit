@@ -16,8 +16,8 @@ import {setState} from '../utils/state-classes';
  * data-menu-page-show classes of the element (data-menu-page-hide once closed). The close button, the overlay, Escape
  * and a click on a link of the menu close it; the focus goes back to what opened it.
  */
-@customAttribute('bleet-menu')
-export class BleetMenuCustomAttribute
+@customAttribute('blak-menu')
+export class BlakMenuCustomAttribute
 {
     private disposable?: IDisposable;
     private disposableOverlay?: IDisposable;
@@ -27,7 +27,7 @@ export class BleetMenuCustomAttribute
     private isOpen: boolean = false;
     private closingFromOverlay: boolean = false;
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-menu'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-menu'),
         private readonly ea:IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly p: IPlatform = resolve(IPlatform),

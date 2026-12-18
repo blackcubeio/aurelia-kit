@@ -7,13 +7,13 @@ import {IForm} from '../interfaces/event-aggregator';
  * focuses the first [aria-invalid=true] of the element on the next frame — the page only says « refused », the
  * invalid marks of the fields are rendered by then. A form without a field in error does nothing.
  */
-@customAttribute({ name: 'bleet-first-error', defaultProperty: 'id' })
-export class BleetFirstErrorCustomAttribute
+@customAttribute({ name: 'blak-first-error', defaultProperty: 'id' })
+export class BlakFirstErrorCustomAttribute
 {
     private disposable?: IDisposable;
     @bindable id: string = '';
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-first-error'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-first-error'),
         private readonly ea:IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly p: IPlatform = resolve(IPlatform),

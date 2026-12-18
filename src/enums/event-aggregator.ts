@@ -1,20 +1,20 @@
 export enum Channels {
-    Overlay = 'bleet:overlay',
-    OverlayStatus = 'bleet:overlay:status',
-    Modal = 'bleet:modal',
-    ModalStatus = 'bleet:modal:status',
-    Toaster = 'bleet:toaster',
-    ToasterStatus = 'bleet:toaster:status',
-    Menu = 'bleet:menu',
-    MenuStatus = 'bleet:menu:status',
-    Badge = 'bleet:badge',
-    Profile = 'bleet:profile',
-    ProfileStatus = 'bleet:profile:status',
-    Ajaxify = 'bleet:ajaxify',
-    Popover = 'bleet:popover',
-    PopoverStatus = 'bleet:popover:status',
-    Upload = 'bleet:upload',
-    Form = 'bleet:form',
+    Overlay = 'blak:overlay',
+    OverlayStatus = 'blak:overlay:status',
+    Modal = 'blak:modal',
+    ModalStatus = 'blak:modal:status',
+    Toaster = 'blak:toaster',
+    ToasterStatus = 'blak:toaster:status',
+    Menu = 'blak:menu',
+    MenuStatus = 'blak:menu:status',
+    Badge = 'blak:badge',
+    Profile = 'blak:profile',
+    ProfileStatus = 'blak:profile:status',
+    Ajaxify = 'blak:ajaxify',
+    Popover = 'blak:popover',
+    PopoverStatus = 'blak:popover:status',
+    Upload = 'blak:upload',
+    Form = 'blak:form',
 }
 /**
  * Upload actions, handled by the upload bridges (@blackcube/aurelia-bridge-resumablejs)
@@ -23,7 +23,7 @@ export enum UploadAction {
     Reset = 'reset',
 }
 /**
- * Form actions, handled by bleet-first-error: FirstError focuses the first field in error of the form
+ * Form actions, handled by blak-first-error: FirstError focuses the first field in error of the form
  */
 export enum FormAction {
     FirstError = 'firstError',

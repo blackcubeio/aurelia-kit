@@ -4,8 +4,8 @@ import {IAjaxify} from '../interfaces/event-aggregator';
 import {AjaxifyAction, Channels} from '../enums/event-aggregator';
 import {AjaxifyCodec} from '@blackcube/aurelia-api';
 
-@customElement('bleet-ajaxify')
-export class BleetAjaxify {
+@customElement('blak-ajaxify')
+export class BlakAjaxify {
     @bindable() id: string = '';
     @bindable() url?: string;
 
@@ -14,7 +14,7 @@ export class BleetAjaxify {
 
     public constructor(
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('<bleet-ajaxify>'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('<blak-ajaxify>'),
         private readonly apiService: IApiService = resolve(IApiService),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
     ) {

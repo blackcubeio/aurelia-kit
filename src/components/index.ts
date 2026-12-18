@@ -1,2 +1,2 @@
-export { BleetAjaxify } from './bleet-ajaxify';
-export { BleetDialog } from './bleet-dialog';
+export { BlakAjaxify } from './blak-ajaxify';
+export { BlakDialog } from './blak-dialog';

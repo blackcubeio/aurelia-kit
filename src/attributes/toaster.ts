@@ -23,15 +23,15 @@ interface IToastEntry {
  * toast is still there; a number reloads it after that many milliseconds. Closing a toast (duration) and reloading
  * the page (reload) are two separate things.
  */
-@customAttribute('bleet-toaster')
-export class BleetToasterCustomAttribute {
+@customAttribute('blak-toaster')
+export class BlakToasterCustomAttribute {
 
     private disposable?: IDisposable;
     private toasts: Map<string, IToastEntry> = new Map<string, IToastEntry>();
     private readonly reloadSecurity: number = 5000; // Milliseconds before the page reloads when the toast is not closed
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toaster'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-toaster'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),

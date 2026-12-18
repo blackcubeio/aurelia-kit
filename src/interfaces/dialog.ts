@@ -2,7 +2,7 @@ import { DialogAction } from '../enums/event-aggregator';
 import {IAjaxify, IToast} from './event-aggregator';
 
 /**
- * Server response for load URL and submit form of a bleet-dialog: content is the whole HTML of the dialog
+ * Server response for load URL and submit form of a blak-dialog: content is the whole HTML of the dialog
  */
 export interface IDialogResponse {
     icon?: string | null;  // UiIcon key or inline SVG

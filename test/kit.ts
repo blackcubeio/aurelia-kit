@@ -1,8 +1,8 @@
 import Aurelia, { IEventAggregator, IPlatform, type IAppRoot, type IRegistry } from 'aurelia';
-import { BleetConfiguration } from '../src/index';
+import { BlakConfiguration } from '../src/index';
 
 /**
- * The bench of the kit: a page of markup enhanced by Aurelia with `BleetConfiguration`, as an application does, and
+ * The bench of the kit: a page of markup enhanced by Aurelia with `BlakConfiguration`, as an application does, and
  * what the tests read on it — the elements, the messages of the channels.
  *
  * The transitions are real: the stylesheet below gives a 40 ms transition to the `fade` class (500 ms to `slow`, for
@@ -30,12 +30,12 @@ export interface IMounted {
 }
 
 /**
- * The markup enhanced as an application enhances the page rendered by its server: a fresh Aurelia, `BleetConfiguration`
+ * The markup enhanced as an application enhances the page rendered by its server: a fresh Aurelia, `BlakConfiguration`
  * and the registrations of the test (the elements of a SPA), on a host appended to the body; `component` is what the
- * markup binds to (the page of a SPA: its pagination, its handlers); `configuration` is `BleetConfiguration`, or the one
+ * markup binds to (the page of a SPA: its pagination, its handlers); `configuration` is `BlakConfiguration`, or the one
  * an application customizes (the options of `@blackcube/aurelia-api`).
  */
-export function mount(markup: string, registrations: unknown[] = [], component: object = {}, configuration: IRegistry = BleetConfiguration): Promise<IMounted> {
+export function mount(markup: string, registrations: unknown[] = [], component: object = {}, configuration: IRegistry = BlakConfiguration): Promise<IMounted> {
     const au = new Aurelia();
     au.register(configuration, ...registrations);
     const platform = au.container.get(IPlatform);

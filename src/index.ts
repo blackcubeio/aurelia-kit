@@ -6,30 +6,30 @@ import { ITrapFocusService } from './services/trap-focus-service';
 import { setState, type StateName } from './utils/state-classes';
 
 import {
-    BleetAlertCustomAttribute,
-    BleetBadgeCustomAttribute,
-    BleetBurgerCustomAttribute,
-    BleetDropdownCustomAttribute,
-    BleetMenuCustomAttribute,
-    BleetModalTriggerCustomAttribute,
-    BleetPagerCustomAttribute,
-    BleetPasswordCustomAttribute,
-    BleetProfileCustomAttribute,
-    BleetTabsCustomAttribute,
-    BleetToasterTriggerCustomAttribute,
-    BleetAjaxifyTriggerCustomAttribute,
-    BleetPopoverCustomAttribute,
-    BleetPopoverTriggerCustomAttribute,
-    BleetToasterCustomAttribute,
-    BleetToastCustomAttribute,
-    BleetOverlayCustomAttribute,
-    BleetFocusCustomAttribute,
-    BleetFirstErrorCustomAttribute
+    BlakAlertCustomAttribute,
+    BlakBadgeCustomAttribute,
+    BlakBurgerCustomAttribute,
+    BlakDropdownCustomAttribute,
+    BlakMenuCustomAttribute,
+    BlakModalTriggerCustomAttribute,
+    BlakPagerCustomAttribute,
+    BlakPasswordCustomAttribute,
+    BlakProfileCustomAttribute,
+    BlakTabsCustomAttribute,
+    BlakToasterTriggerCustomAttribute,
+    BlakAjaxifyTriggerCustomAttribute,
+    BlakPopoverCustomAttribute,
+    BlakPopoverTriggerCustomAttribute,
+    BlakToasterCustomAttribute,
+    BlakToastCustomAttribute,
+    BlakOverlayCustomAttribute,
+    BlakFocusCustomAttribute,
+    BlakFirstErrorCustomAttribute
 } from './attributes';
 
 import {
-    BleetAjaxify,
-    BleetDialog
+    BlakAjaxify,
+    BlakDialog
 } from './components';
 import { AbstractDialog, AbstractDropdown, AbstractPager, AbstractToaster, PagerEvent } from './abstracts/components';
 import type { IDropdownGroup, IDropdownOption, IDropdownRow, IPagerDetail } from './abstracts/components';
@@ -82,27 +82,27 @@ import type {
 } from './interfaces/event-aggregator';
 
 export {
-    BleetAlertCustomAttribute,
-    BleetBadgeCustomAttribute,
-    BleetBurgerCustomAttribute,
-    BleetDropdownCustomAttribute,
-    BleetMenuCustomAttribute,
-    BleetModalTriggerCustomAttribute,
-    BleetPagerCustomAttribute,
-    BleetPasswordCustomAttribute,
-    BleetProfileCustomAttribute,
-    BleetTabsCustomAttribute,
-    BleetToasterTriggerCustomAttribute,
-    BleetAjaxifyTriggerCustomAttribute,
-    BleetPopoverCustomAttribute,
-    BleetPopoverTriggerCustomAttribute,
-    BleetToasterCustomAttribute,
-    BleetToastCustomAttribute,
-    BleetOverlayCustomAttribute,
-    BleetFocusCustomAttribute,
-    BleetFirstErrorCustomAttribute,
-    BleetAjaxify,
-    BleetDialog,
+    BlakAlertCustomAttribute,
+    BlakBadgeCustomAttribute,
+    BlakBurgerCustomAttribute,
+    BlakDropdownCustomAttribute,
+    BlakMenuCustomAttribute,
+    BlakModalTriggerCustomAttribute,
+    BlakPagerCustomAttribute,
+    BlakPasswordCustomAttribute,
+    BlakProfileCustomAttribute,
+    BlakTabsCustomAttribute,
+    BlakToasterTriggerCustomAttribute,
+    BlakAjaxifyTriggerCustomAttribute,
+    BlakPopoverCustomAttribute,
+    BlakPopoverTriggerCustomAttribute,
+    BlakToasterCustomAttribute,
+    BlakToastCustomAttribute,
+    BlakOverlayCustomAttribute,
+    BlakFocusCustomAttribute,
+    BlakFirstErrorCustomAttribute,
+    BlakAjaxify,
+    BlakDialog,
     AbstractDialog,
     AbstractDropdown,
     AbstractPager,
@@ -163,30 +163,30 @@ export type {
     StateName
 };
 const DefaultComponents: IRegistry[] = [
-    BleetAlertCustomAttribute as unknown as IRegistry,
-    BleetBurgerCustomAttribute as unknown as IRegistry,
-    BleetDropdownCustomAttribute as unknown as IRegistry,
-    BleetMenuCustomAttribute as unknown as IRegistry,
-    BleetModalTriggerCustomAttribute as unknown as IRegistry,
-    BleetPagerCustomAttribute as unknown as IRegistry,
-    BleetProfileCustomAttribute as unknown as IRegistry,
-    BleetPasswordCustomAttribute as unknown as IRegistry,
-    BleetBadgeCustomAttribute as unknown as IRegistry,
-    BleetTabsCustomAttribute as unknown as IRegistry,
-    BleetToasterTriggerCustomAttribute as unknown as IRegistry,
-    BleetAjaxifyTriggerCustomAttribute as unknown as IRegistry,
-    BleetPopoverCustomAttribute as unknown as IRegistry,
-    BleetPopoverTriggerCustomAttribute as unknown as IRegistry,
-    BleetToasterCustomAttribute as unknown as IRegistry,
-    BleetToastCustomAttribute as unknown as IRegistry,
-    BleetOverlayCustomAttribute as unknown as IRegistry,
-    BleetFocusCustomAttribute as unknown as IRegistry,
-    BleetFirstErrorCustomAttribute as unknown as IRegistry,
-    BleetAjaxify as unknown as IRegistry,
-    BleetDialog as unknown as IRegistry
+    BlakAlertCustomAttribute as unknown as IRegistry,
+    BlakBurgerCustomAttribute as unknown as IRegistry,
+    BlakDropdownCustomAttribute as unknown as IRegistry,
+    BlakMenuCustomAttribute as unknown as IRegistry,
+    BlakModalTriggerCustomAttribute as unknown as IRegistry,
+    BlakPagerCustomAttribute as unknown as IRegistry,
+    BlakProfileCustomAttribute as unknown as IRegistry,
+    BlakPasswordCustomAttribute as unknown as IRegistry,
+    BlakBadgeCustomAttribute as unknown as IRegistry,
+    BlakTabsCustomAttribute as unknown as IRegistry,
+    BlakToasterTriggerCustomAttribute as unknown as IRegistry,
+    BlakAjaxifyTriggerCustomAttribute as unknown as IRegistry,
+    BlakPopoverCustomAttribute as unknown as IRegistry,
+    BlakPopoverTriggerCustomAttribute as unknown as IRegistry,
+    BlakToasterCustomAttribute as unknown as IRegistry,
+    BlakToastCustomAttribute as unknown as IRegistry,
+    BlakOverlayCustomAttribute as unknown as IRegistry,
+    BlakFocusCustomAttribute as unknown as IRegistry,
+    BlakFirstErrorCustomAttribute as unknown as IRegistry,
+    BlakAjaxify as unknown as IRegistry,
+    BlakDialog as unknown as IRegistry
 ];
 
-function createBleetConfiguration(optionsCallback?: (options: ConfigInterface) => void) {
+function createBlakConfiguration(optionsCallback?: (options: ConfigInterface) => void) {
     return {
         register(container: IContainer) {
             const apiConfiguration = optionsCallback !== undefined && optionsCallback !== null ? ApiConfiguration.customize(optionsCallback) : ApiConfiguration;
@@ -195,9 +195,9 @@ function createBleetConfiguration(optionsCallback?: (options: ConfigInterface) =
             return container.register(...DefaultComponents);
         },
         customize(callback: (options: ConfigInterface) => void) {
-            return createBleetConfiguration(callback);
+            return createBlakConfiguration(callback);
         }
     };
 }
 
-export const BleetConfiguration = createBleetConfiguration();
+export const BlakConfiguration = createBlakConfiguration();

@@ -5,8 +5,8 @@ import {IToaster} from '../interfaces/event-aggregator';
 /**
  * Click on the element: publishes one toast (id, level, icon, title, content, duration, reload) on Channels.Toaster.
  */
-@customAttribute({ name: 'bleet-toaster-trigger', defaultProperty: 'id' })
-export class BleetToasterTriggerCustomAttribute {
+@customAttribute({ name: 'blak-toaster-trigger', defaultProperty: 'id' })
+export class BlakToasterTriggerCustomAttribute {
 
     @bindable id: string = '';
     @bindable() public level: UiLevel = UiLevel.Info;
@@ -16,7 +16,7 @@ export class BleetToasterTriggerCustomAttribute {
     @bindable() public duration: number = 0; // Duration in milliseconds
     @bindable() public reload: boolean | number = false; // true: when the toast closes; a number: after that many milliseconds
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toaster-trigger'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-toaster-trigger'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
     ) {

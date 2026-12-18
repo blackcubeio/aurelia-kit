@@ -10,7 +10,7 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * THE ALERTS AND THE POPOVERS, IN A BROWSER — `bleet-alert`, `bleet-popover` and `bleet-popover-trigger`, on the markup
+ * THE ALERTS AND THE POPOVERS, IN A BROWSER — `blak-alert`, `blak-popover` and `blak-popover-trigger`, on the markup
  * of the contract of the kit. No mock.
  */
 
@@ -26,8 +26,8 @@ afterEach(() => {
     return stopped;
 });
 
-describe('bleet-alert', () => {
-    const ALERT = '<div bleet-alert class="fade opacity-100" data-alert-show="opacity-100" data-alert-hide="opacity-0" data-test="alert">'
+describe('blak-alert', () => {
+    const ALERT = '<div blak-alert class="fade opacity-100" data-alert-show="opacity-100" data-alert-hide="opacity-0" data-test="alert">'
         + '<p>Saved.</p><button type="button" data-alert="close" data-test="close">x</button></div>';
 
     it('a click on [data-alert=close] collapses it to a height of 0 with its hide classes, then removes it', () => {
@@ -49,7 +49,7 @@ describe('bleet-alert', () => {
     });
 
     it('an alert without close button stays', () => {
-        return mount('<div bleet-alert data-test="alert"><p>Info</p></div>').then((page) => {
+        return mount('<div blak-alert data-test="alert"><p>Info</p></div>').then((page) => {
             mounted = page;
 
             return settle().then(() => {
@@ -59,8 +59,8 @@ describe('bleet-alert', () => {
     });
 });
 
-describe('bleet-popover', () => {
-    const POPOVER = '<div bleet-popover="tip" class="fixed hidden" data-popover-show="block" data-popover-hide="hidden" data-test="popover">'
+describe('blak-popover', () => {
+    const POPOVER = '<div blak-popover="tip" class="fixed hidden" data-popover-show="block" data-popover-hide="hidden" data-test="popover">'
         + 'Edit this item</div>';
 
     /** Opens the popover `tip` at a rectangle and reads where it is. */
@@ -163,9 +163,9 @@ describe('bleet-popover', () => {
     });
 });
 
-describe('bleet-popover-trigger', () => {
-    const TRIGGER = '<div bleet-popover="tip" class="fixed hidden" data-popover-show="block" data-popover-hide="hidden" data-test="popover">Edit</div>'
-        + '<a href="#edit" bleet-popover-trigger="tip" style="position: absolute; top: 300px; left: 150px; width: 100px; height: 40px" data-test="trigger">Edit</a>';
+describe('blak-popover-trigger', () => {
+    const TRIGGER = '<div blak-popover="tip" class="fixed hidden" data-popover-show="block" data-popover-hide="hidden" data-test="popover">Edit</div>'
+        + '<a href="#edit" blak-popover-trigger="tip" style="position: absolute; top: 300px; left: 150px; width: 100px; height: 40px" data-test="trigger">Edit</a>';
 
     it('mouseenter publishes Open with the rectangle of the element, mouseleave publishes Close: the popover follows', () => {
         return mount(TRIGGER).then((page) => {
@@ -191,7 +191,7 @@ describe('bleet-popover-trigger', () => {
     });
 
     it('absolute: false sends no rectangle', () => {
-        const markup = '<a href="#edit" bleet-popover-trigger="id: tip; absolute.bind: false" data-test="trigger">Edit</a>';
+        const markup = '<a href="#edit" blak-popover-trigger="id: tip; absolute.bind: false" data-test="trigger">Edit</a>';
 
         return mount(markup).then((page) => {
             mounted = page;

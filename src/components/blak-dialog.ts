@@ -11,8 +11,8 @@ import { AbstractDialog } from '../abstracts/components';
  * everything else from the server HTML it loads, from the HTML given with the opening (content), or — opened with
  * neither — from its default slot, whose frame reads the title of the opening on $host.
  */
-@customElement('bleet-dialog')
-export class BleetDialog extends AbstractDialog {
+@customElement('blak-dialog')
+export class BlakDialog extends AbstractDialog {
     @bindable({ attribute: 'data-dialog-class' }) dialogClass: string = '';
     @bindable loadError: string = '';
     @bindable submitError: string = '';
@@ -21,7 +21,7 @@ export class BleetDialog extends AbstractDialog {
     private contentView: string | null = null;
 
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('<bleet-dialog>'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('<blak-dialog>'),
         private readonly apiService: IApiService = resolve(IApiService),
     ) {
         super();

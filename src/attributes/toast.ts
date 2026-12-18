@@ -5,8 +5,8 @@ import {IToaster} from '../interfaces/event-aggregator';
 /**
  * Publishes a toast on page load (rendered by the PHP Toast widget as a hidden element).
  */
-@customAttribute({ name: 'bleet-toast', defaultProperty: 'id' })
-export class BleetToastCustomAttribute {
+@customAttribute({ name: 'blak-toast', defaultProperty: 'id' })
+export class BlakToastCustomAttribute {
 
     @bindable id: string = '';
     @bindable() public level: UiLevel = UiLevel.Info;
@@ -16,7 +16,7 @@ export class BleetToastCustomAttribute {
     @bindable() public duration: number = 0; // Duration in milliseconds
     @bindable() public reload: boolean | number = false; // true: when the toast closes; a number: after that many milliseconds
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-toast'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-toast'),
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),
     ) {

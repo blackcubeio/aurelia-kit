@@ -11,7 +11,7 @@ import {
 import { mount, settle, type IMounted } from './kit';
 
 /**
- * THE FORMS, IN A BROWSER — `bleet-password`, `bleet-focus`, `bleet-first-error`, `bleet-dropdown` and an element of a
+ * THE FORMS, IN A BROWSER — `blak-password`, `blak-focus`, `blak-first-error`, `blak-dropdown` and an element of a
  * SPA extending `AbstractDropdown`, on the markup of the contract of the kit: the real focus, the real keyboard, the
  * real native select. No mock.
  */
@@ -38,8 +38,8 @@ function textsOf(page: IMounted, selector: string): string[] {
     return Array.from(page.host.querySelectorAll<HTMLElement>(selector)).map((element) => (element.textContent ?? '').trim());
 }
 
-describe('bleet-password', () => {
-    const PASSWORD = '<div bleet-password>'
+describe('blak-password', () => {
+    const PASSWORD = '<div blak-password>'
         + '<input type="password" name="secret" value="s3cret" data-test="input">'
         + '<button type="button" data-password="toggle" data-test="toggle">'
         + '<span data-password="icon-hidden" data-password-show="" data-password-hide="hidden" data-test="icon-hidden">h</span>'
@@ -68,9 +68,9 @@ describe('bleet-password', () => {
     });
 });
 
-describe('bleet-focus', () => {
+describe('blak-focus', () => {
     it('an element of the page takes the focus once attached', () => {
-        return mount('<input name="first" data-test="first"><input bleet-focus name="second" data-test="field">').then((page) => {
+        return mount('<input name="first" data-test="first"><input blak-focus name="second" data-test="field">').then((page) => {
             mounted = page;
 
             return vi.waitFor(() => {
@@ -82,7 +82,7 @@ describe('bleet-focus', () => {
     it('an element shown later by a condition of the page takes the focus as it appears', () => {
         const component = { shown: false };
 
-        return mount('<input data-test="first"><div if.bind="shown"><input bleet-focus data-test="late"></div>', [], component).then((page) => {
+        return mount('<input data-test="first"><div if.bind="shown"><input blak-focus data-test="late"></div>', [], component).then((page) => {
             mounted = page;
 
             return settle(100).then(() => {
@@ -96,13 +96,13 @@ describe('bleet-focus', () => {
     });
 });
 
-describe('bleet-first-error', () => {
-    const FORMS = '<form bleet-first-error="account" novalidate>'
+describe('blak-first-error', () => {
+    const FORMS = '<form blak-first-error="account" novalidate>'
         + '<input name="email" data-test="email">'
         + '<input name="name" aria-invalid="true" data-test="name">'
         + '<input name="city" aria-invalid="true" data-test="city">'
         + '</form>'
-        + '<form bleet-first-error="other" novalidate><input name="code" aria-invalid="true" data-test="code"></form>';
+        + '<form blak-first-error="other" novalidate><input name="code" aria-invalid="true" data-test="code"></form>';
 
     it('FormAction.FirstError with its id focuses its first [aria-invalid=true]; another id does nothing', () => {
         return mount(FORMS).then((page) => {
@@ -121,7 +121,7 @@ describe('bleet-first-error', () => {
     });
 
     it('FormAction.FirstError without id reaches a form that has an id', () => {
-        return mount('<form bleet-first-error="account" novalidate><input aria-invalid="false"><input aria-invalid="true" data-test="name"></form>').then((page) => {
+        return mount('<form blak-first-error="account" novalidate><input aria-invalid="false"><input aria-invalid="true" data-test="name"></form>').then((page) => {
             mounted = page;
 
             page.ea.publish(Channels.Form, <IForm>{ action: FormAction.FirstError });
@@ -146,7 +146,7 @@ describe('bleet-first-error', () => {
     });
 
     it('a form without a field in error keeps the focus where it is', () => {
-        return mount('<input data-test="outside"><form bleet-first-error="clean" novalidate><input aria-invalid="false"></form>').then((page) => {
+        return mount('<input data-test="outside"><form blak-first-error="clean" novalidate><input aria-invalid="false"></form>').then((page) => {
             mounted = page;
             page.query('[data-test=outside]').focus();
 
@@ -159,7 +159,7 @@ describe('bleet-first-error', () => {
     });
 });
 
-describe('bleet-dropdown', () => {
+describe('blak-dropdown', () => {
     /** The options of the native select: a placeholder, two groups, a disabled one. */
     const OPTIONS = '<option value="">Choose</option>'
         + '<optgroup label="Europe"><option value="fr">France</option><option value="de">Germany</option></optgroup>'
@@ -196,7 +196,7 @@ describe('bleet-dropdown', () => {
         const countTemplate = markup.count === true ? '<template data-dropdown="count">{count} selected</template>' : '';
         const search = markup.searchable === true ? '<input type="text" data-dropdown="search" data-test="search">' : '';
 
-        return '<div bleet-dropdown data-test="dropdown">' + select
+        return '<div blak-dropdown data-test="dropdown">' + select
             + '<button type="button" aria-expanded="false" data-test="button">' + content + '</button>'
             + tagTemplate + countTemplate
             + '<div data-dropdown="items" role="listbox" tabindex="-1" hidden data-test="items">' + search

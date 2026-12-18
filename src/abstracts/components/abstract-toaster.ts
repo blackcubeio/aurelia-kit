@@ -13,7 +13,7 @@ interface IToastEntry {
 }
 
 /**
- * The fundamentals of a toaster, without markup: the toasts published on Channels.Toaster, as the bleet-toaster
+ * The fundamentals of a toaster, without markup: the toasts published on Channels.Toaster, as the blak-toaster
  * attribute receives them, kept in toasts — the element that extends it renders them by its template. The root of each
  * rendered toast carries data-toaster-id="${toast.id}" and its data-toaster-show / data-toaster-hide classes, swapped
  * as the attribute swaps them; its close button calls onClickClose($event, toast.id). The host is the stack: with

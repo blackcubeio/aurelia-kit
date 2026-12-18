@@ -21,7 +21,7 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * THE OVERLAY AND THE DIALOGS, IN A BROWSER — `bleet-overlay`, `<bleet-dialog>`, `bleet-modal-trigger` and an element of
+ * THE OVERLAY AND THE DIALOGS, IN A BROWSER — `blak-overlay`, `<blak-dialog>`, `blak-modal-trigger` and an element of
  * a SPA extending `AbstractDialog`, on the markup of the contract of the kit, the dialog talking to the PHP server of
  * the tests (`test/server-php`). No mock.
  */
@@ -40,15 +40,15 @@ afterEach(() => {
     return stopped;
 });
 
-const OVERLAY = '<div bleet-overlay hidden class="fixed inset-0 fade opacity-0" data-overlay-show="opacity-100" data-overlay-hide="opacity-0" data-test="overlay"></div>';
+const OVERLAY = '<div blak-overlay hidden class="fixed inset-0 fade opacity-0" data-overlay-show="opacity-100" data-overlay-hide="opacity-0" data-test="overlay"></div>';
 
 const DIALOG = OVERLAY
-    + '<bleet-dialog id="edit" data-dialog-class="fade opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"'
+    + '<blak-dialog id="edit" data-dialog-class="fade opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"'
     + ' load-error="The dialog could not be loaded." submit-error="The form could not be sent.">'
     + '<div au-slot="loader" data-test="loader">Loading</div>'
     + '<div data-test="slot"><form action="' + SERVER + '/dialogs/echoes" method="post" data-test="slot-form">'
     + '<button type="submit" data-test="slot-submit">Send</button></form></div>'
-    + '</bleet-dialog>';
+    + '</blak-dialog>';
 
 /** The statuses published on a channel, in order. */
 function statusesOf<T extends { status: string }>(messages: T[]): string[] {
@@ -74,7 +74,7 @@ function echoOf(page: IMounted): Record<string, unknown> {
     return JSON.parse(page.query('[data-test=echo]').textContent ?? '{}') as Record<string, unknown>;
 }
 
-describe('bleet-overlay', () => {
+describe('blak-overlay', () => {
     it('opens on OverlayAction.Open: hidden removed, then the show classes; Opening then Opened', () => {
         return mount(OVERLAY).then((page) => {
             mounted = page;
@@ -163,7 +163,7 @@ describe('bleet-overlay', () => {
     });
 });
 
-describe('<bleet-dialog>', () => {
+describe('<blak-dialog>', () => {
     it('Open with a url: the loader while the GET runs, then the HTML of the server; the dialog, the overlay, the statuses', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
@@ -195,7 +195,7 @@ describe('<bleet-dialog>', () => {
         });
     });
 
-    it('the bleet-* attributes of the HTML of the server work: bleet-password shows the password', () => {
+    it('the blak-* attributes of the HTML of the server work: blak-password shows the password', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
             const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
@@ -492,8 +492,8 @@ describe('<bleet-dialog>', () => {
     });
 
     it('a GET that fails while the dialog is still opening closes it and publishes the load-error toast', () => {
-        const markup = '<bleet-dialog id="slow" data-dialog-class="slow opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"'
-            + ' load-error="The dialog could not be loaded."></bleet-dialog>';
+        const markup = '<blak-dialog id="slow" data-dialog-class="slow opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"'
+            + ' load-error="The dialog could not be loaded."></blak-dialog>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -514,7 +514,7 @@ describe('<bleet-dialog>', () => {
     });
 
     it('without load-error, a GET that fails closes the dialog without toast', () => {
-        const markup = OVERLAY + '<bleet-dialog id="bare" data-dialog-class="fade opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"></bleet-dialog>';
+        const markup = OVERLAY + '<blak-dialog id="bare" data-dialog-class="fade opacity-0" data-dialog-show="opacity-100" data-dialog-hide="opacity-0"></blak-dialog>';
 
         return mount(markup).then((page) => {
             mounted = page;
@@ -574,9 +574,9 @@ describe('<bleet-dialog>', () => {
     });
 });
 
-describe('bleet-modal-trigger', () => {
+describe('blak-modal-trigger', () => {
     it('a click publishes ModalAction.Toggle with its id and url: the dialog opens, a second click closes it', () => {
-        const markup = DIALOG + '<button type="button" bleet-modal-trigger="id: edit; url: ' + SERVER + '/dialogs/edit" data-test="trigger">Edit</button>';
+        const markup = DIALOG + '<button type="button" blak-modal-trigger="id: edit; url: ' + SERVER + '/dialogs/edit" data-test="trigger">Edit</button>';
 
         return mount(markup).then((page) => {
             mounted = page;

@@ -6,13 +6,13 @@ import {IBadge} from '../interfaces/event-aggregator';
  * Removable badge: a click on [data-badge=remove] publishes BadgeAction.Remove with the badge id on Channels.Badge,
  * then removes the element.
  */
-@customAttribute({ name: 'bleet-badge', defaultProperty: 'id' })
-export class BleetBadgeCustomAttribute
+@customAttribute({ name: 'blak-badge', defaultProperty: 'id' })
+export class BlakBadgeCustomAttribute
 {
     private closeButton?: HTMLElement;
     @bindable id: string = '';
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-badge'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-badge'),
         private readonly ea:IEventAggregator = resolve(IEventAggregator),
         private readonly element: HTMLButtonElement = resolve(INode) as HTMLButtonElement,
     ) {

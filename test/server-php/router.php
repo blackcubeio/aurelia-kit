@@ -38,7 +38,7 @@ function serverOrigin(): string
 }
 
 /**
- * The whole HTML of a dialog, as the server renders it: a frame, a field, a password field driven by bleet-password,
+ * The whole HTML of a dialog, as the server renders it: a frame, a field, a password field driven by blak-password,
  * a close button, a form posted to the echo route with a named submit button.
  */
 function dialogContent(string $title): string
@@ -48,7 +48,7 @@ function dialogContent(string $title): string
         . '<button type="button" data-dialog="close" data-test="close"><span data-test="close-icon">x</span></button>'
         . '<form method="post" action="' . serverOrigin() . '/dialogs/echoes" data-test="form">'
         . '<input type="text" name="title" value="Draft">'
-        . '<div bleet-password>'
+        . '<div blak-password>'
         . '<input type="password" name="secret" value="s3cret" data-test="secret">'
         . '<button type="button" data-password="toggle" data-test="toggle">'
         . '<span data-password="icon-hidden" data-password-show data-password-hide="hidden">hidden</span>'
@@ -107,13 +107,13 @@ function ajaxifyReceived(): array
 }
 
 /**
- * The fragment of a zone, as the server renders it for ajaxify: what it received, and a bleet-toaster-trigger, so that
+ * The fragment of a zone, as the server renders it for ajaxify: what it received, and a blak-toaster-trigger, so that
  * the attributes of the fragment can be seen at work.
  */
 function fragmentContent(): string
 {
     return '<div data-test="fragment">'
-        . '<button type="button" bleet-toaster-trigger="level: info; content: From the fragment" data-test="fragment-toast">Toast</button>'
+        . '<button type="button" blak-toaster-trigger="level: info; content: From the fragment" data-test="fragment-toast">Toast</button>'
         . '<pre data-test="echo">' . htmlspecialchars(json_encode(ajaxifyReceived(), JSON_UNESCAPED_SLASHES)) . '</pre>'
         . '</div>';
 }
@@ -195,7 +195,7 @@ function serveDialogs(string $route): array
 }
 
 /**
- * The routes of ajaxify: the fragment of a zone (any method), the answer to a bleet-ajaxify-trigger — the element
+ * The routes of ajaxify: the fragment of a zone (any method), the answer to a blak-ajaxify-trigger — the element
  * the trigger takes back (its state `on`, what the server received, its first child an unchecked checkbox), a toast, a
  * refresh of the zone `zone` —, a failure.
  */

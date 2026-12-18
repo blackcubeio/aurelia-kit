@@ -8,12 +8,12 @@ import {setState} from '../utils/state-classes';
  * Backdrop of modals and drawers, rendered hidden by the PHP Bleet::overlay() helper.
  * Shown and hidden through the hidden attribute and data-overlay-show / data-overlay-hide.
  */
-@customAttribute('bleet-overlay')
-export class BleetOverlayCustomAttribute {
+@customAttribute('blak-overlay')
+export class BlakOverlayCustomAttribute {
 
     private disposable?: IDisposable;
     public constructor(
-        private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-overlay'),
+        private readonly logger: ILogger = resolve(ILogger).scopeTo('blak-overlay'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly ea: IEventAggregator = resolve(IEventAggregator),
         private readonly p: IPlatform = resolve(IPlatform),
