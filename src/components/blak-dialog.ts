@@ -1,6 +1,6 @@
 import { bindable, customElement, ILogger, resolve } from 'aurelia';
-import { Channels, DialogAction, ToasterAction, UiLevel } from '../enums/event-aggregator';
-import { IModal, IToast, IToaster } from '../interfaces/event-aggregator';
+import { Channels, DialogResponseAction, ToasterAction, UiLevel } from '../enums/event-aggregator';
+import { IDialog, IToast, IToaster } from '../interfaces/event-aggregator';
 import { IDialogResponse } from '../interfaces/dialog';
 import { IApiService } from '@blackcube/aurelia-api';
 import { AbstractDialog } from '../abstracts/components';
@@ -41,7 +41,7 @@ export class BlakDialog extends AbstractDialog {
      * Opening: with a url, the server HTML is loaded; else, the content given with the opening is shown as the
      * server HTML would be; else, the default slot.
      */
-    protected override show(data: IModal): void {
+    protected override show(data: IDialog): void {
         if (data.url !== undefined && data.url !== null && data.url !== '') {
             this.loadFromUrl(data.url);
         } else {
@@ -124,8 +124,8 @@ export class BlakDialog extends AbstractDialog {
     }
 
     private executeActions(response: IDialogResponse): void {
-        const refresh = response.refresh === true || response.action === DialogAction.RefreshAndClose;
-        if (response.action === DialogAction.Close || response.action === DialogAction.RefreshAndClose) {
+        const refresh = response.refresh === true || response.action === DialogResponseAction.RefreshAndClose;
+        if (response.action === DialogResponseAction.Close || response.action === DialogResponseAction.RefreshAndClose) {
             this.close();
         }
 

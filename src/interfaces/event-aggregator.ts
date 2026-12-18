@@ -1,10 +1,10 @@
 import {
     UiLevel,
-    ModalAction,
+    DialogAction,
     OverlayAction,
     ToasterAction,
     UiToastIcon,
-    MenuAction, OverlayStatus, ToasterStatus, MenuStatus, ModalStatus, BadgeAction, ProfileAction,
+    MenuAction, OverlayStatus, ToasterStatus, MenuStatus, DialogStatus, BadgeAction, ProfileAction,
     ProfileStatus, AjaxifyAction, PopoverAction, PopoverStatus, UploadAction, FormAction
 } from '../enums/event-aggregator';
 
@@ -15,15 +15,15 @@ export interface IOverlayStatus {
     status: OverlayStatus;
 }
 
-export interface IModal {
-    action: ModalAction;
+export interface IDialog {
+    action: DialogAction;
     id?: string;
     url?: string;
     title?: string;
     content?: string;
 }
-export interface IModalStatus {
-    status: ModalStatus;
+export interface IDialogStatus {
+    status: DialogStatus;
     id?: string;
 }
 

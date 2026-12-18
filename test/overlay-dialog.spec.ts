@@ -5,15 +5,15 @@ import {
     AbstractDialog,
     AjaxifyAction,
     Channels,
-    ModalAction,
-    ModalStatus,
+    DialogAction,
+    DialogStatus,
     OverlayAction,
     OverlayStatus,
     ToasterAction,
     UiLevel,
     type IAjaxify,
-    type IModal,
-    type IModalStatus,
+    type IDialog,
+    type IDialogStatus,
     type IOverlay,
     type IOverlayStatus,
     type IToaster,
@@ -21,7 +21,7 @@ import {
 import { mount, record, settle, type IMounted } from './kit';
 
 /**
- * THE OVERLAY AND THE DIALOGS, IN A BROWSER — `blak-overlay`, `<blak-dialog>`, `blak-modal-trigger` and an element of
+ * THE OVERLAY AND THE DIALOGS, IN A BROWSER — `blak-overlay`, `<blak-dialog>`, `blak-dialog-trigger` and an element of
  * a SPA extending `AbstractDialog`, on the markup of the contract of the kit, the dialog talking to the PHP server of
  * the tests (`test/server-php`). No mock.
  */
@@ -56,10 +56,10 @@ function statusesOf<T extends { status: string }>(messages: T[]): string[] {
 }
 
 /** Opens the dialog `edit` and waits for its status Opened. */
-function openDialog(page: IMounted, modal: IModal, statuses: IModalStatus[]): Promise<void> {
-    page.ea.publish(Channels.Modal, modal);
+function openDialog(page: IMounted, modal: IDialog, statuses: IDialogStatus[]): Promise<void> {
+    page.ea.publish(Channels.Dialog, modal);
     return vi.waitFor(() => {
-        expect(statusesOf(statuses)).toContain(ModalStatus.Opened);
+        expect(statusesOf(statuses)).toContain(DialogStatus.Opened);
     });
 }
 
@@ -167,10 +167,10 @@ describe('<blak-dialog>', () => {
     it('Open with a url: the loader while the GET runs, then the HTML of the server; the dialog, the overlay, the statuses', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const dialog = page.query<HTMLDialogElement>('dialog');
 
-            page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'edit', url: SERVER + '/dialogs/edit?title=Hello&delay=300' });
+            page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'edit', url: SERVER + '/dialogs/edit?title=Hello&delay=300' });
 
             return vi.waitFor(() => {
                 expect(page.host.querySelector('[data-test=loader]')).not.toBe(null);
@@ -178,7 +178,7 @@ describe('<blak-dialog>', () => {
                 expect(page.host.querySelector('[data-test=frame]')).toBe(null);
                 return vi.waitFor(() => {
                     expect(page.host.querySelector('[data-test=frame]')).not.toBe(null);
-                    expect(statusesOf(statuses)).toContain(ModalStatus.Opened);
+                    expect(statusesOf(statuses)).toContain(DialogStatus.Opened);
                 });
             }).then(() => {
                 expect(page.host.querySelector('[data-test=loader]')).toBe(null);
@@ -188,8 +188,8 @@ describe('<blak-dialog>', () => {
                 expect(dialog.classList.contains('opacity-0')).toBe(false);
                 expect(page.query('[data-test=overlay]').hidden).toBe(false);
                 expect(statuses).toEqual([
-                    { status: ModalStatus.Opening, id: 'edit' },
-                    { status: ModalStatus.Opened, id: 'edit' },
+                    { status: DialogStatus.Opening, id: 'edit' },
+                    { status: DialogStatus.Opened, id: 'edit' },
                 ]);
             });
         });
@@ -198,9 +198,9 @@ describe('<blak-dialog>', () => {
     it('the blak-* attributes of the HTML of the server work: blak-password shows the password', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
                 return vi.waitFor(() => {
                     expect(page.host.querySelector('[data-test=toggle]')).not.toBe(null);
                 });
@@ -217,10 +217,10 @@ describe('<blak-dialog>', () => {
     it('Open with a content and no url: that HTML is shown, without request', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const requestsBefore = performance.getEntriesByType('resource').length;
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: '<p data-test="given">Confirm?</p>' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<p data-test="given">Confirm?</p>' }, statuses).then(() => {
                 expect(page.query('[data-test=given]').textContent).toBe('Confirm?');
                 expect(page.host.querySelector('[data-test=slot]')).toBe(null);
                 expect(performance.getEntriesByType('resource').length).toBe(requestsBefore);
@@ -231,9 +231,9 @@ describe('<blak-dialog>', () => {
     it('a form of the HTML of the server is posted by the element: multipart, POST, the submit button clicked; the answer becomes the view', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
                 return vi.waitFor(() => {
                     expect(page.host.querySelector('[data-test=submit]')).not.toBe(null);
                 });
@@ -259,10 +259,10 @@ describe('<blak-dialog>', () => {
     it('the method of a posted form comes from its _method field', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const content = formTo('/dialogs/echoes', '<input type="hidden" name="_method" value="PATCH">');
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
@@ -278,14 +278,14 @@ describe('<blak-dialog>', () => {
     it('an answer with action Close closes the dialog; its toast is published on Channels.Toaster', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: formTo('/dialogs/closes') }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: formTo('/dialogs/closes') }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses)).toContain(ModalStatus.Closed);
+                    expect(statusesOf(statuses)).toContain(DialogStatus.Closed);
                 });
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);
@@ -299,10 +299,10 @@ describe('<blak-dialog>', () => {
     it('an answer without content keeps the view; its toast is published', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: formTo('/dialogs/toasts') }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: formTo('/dialogs/toasts') }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
@@ -319,10 +319,10 @@ describe('<blak-dialog>', () => {
     it('an answer with ajaxify publishes it on Channels.Ajaxify', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const ajaxifies = record<IAjaxify>(page.ea, Channels.Ajaxify);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: formTo('/dialogs/ajaxifies') }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: formTo('/dialogs/ajaxifies') }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
@@ -335,7 +335,7 @@ describe('<blak-dialog>', () => {
     it('a form marked data-dialog="native" is left to the browser', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const content = '<form method="post" action="' + SERVER + '/dialogs/echoes" data-dialog="native">'
                 + '<button type="submit" data-test="native-submit">Download</button></form>';
             const prevented: boolean[] = [];
@@ -345,7 +345,7 @@ describe('<blak-dialog>', () => {
             };
             page.platform.document.addEventListener('submit', onSubmit);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=native-submit]'));
             }).then(() => {
                 expect(prevented).toEqual([false]);
@@ -358,10 +358,10 @@ describe('<blak-dialog>', () => {
     it('a click inside [data-dialog=close] closes it through the hide transition; the view is emptied, the overlay closes', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const dialog = page.query<HTMLDialogElement>('dialog');
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', url: SERVER + '/dialogs/edit' }, statuses).then(() => {
                 return vi.waitFor(() => {
                     expect(page.host.querySelector('[data-test=close-icon]')).not.toBe(null);
                 });
@@ -369,7 +369,7 @@ describe('<blak-dialog>', () => {
                 return userEvent.click(page.query('[data-test=close-icon]'));
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses)).toEqual([ModalStatus.Opening, ModalStatus.Opened, ModalStatus.Closing, ModalStatus.Closed]);
+                    expect(statusesOf(statuses)).toEqual([DialogStatus.Opening, DialogStatus.Opened, DialogStatus.Closing, DialogStatus.Closed]);
                 });
             }).then(() => {
                 expect(dialog.open).toBe(false);
@@ -385,13 +385,13 @@ describe('<blak-dialog>', () => {
     it('Escape closes it through the hide transition', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: '<input type="text" data-test="field">' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<input type="text" data-test="field">' }, statuses).then(() => {
                 return userEvent.keyboard('{Escape}');
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses)).toEqual([ModalStatus.Opening, ModalStatus.Opened, ModalStatus.Closing, ModalStatus.Closed]);
+                    expect(statusesOf(statuses)).toEqual([DialogStatus.Opening, DialogStatus.Opened, DialogStatus.Closing, DialogStatus.Closed]);
                 });
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);
@@ -402,10 +402,10 @@ describe('<blak-dialog>', () => {
     it('Escape while a menu of the dialog is open closes the menu, not the dialog', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const content = '<button type="button" aria-expanded="true" data-test="menu">Menu</button>';
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content }, statuses).then(() => {
                 const menu = page.query('[data-test=menu]');
                 menu.addEventListener('click', () => {
                     menu.setAttribute('aria-expanded', 'false');
@@ -416,7 +416,7 @@ describe('<blak-dialog>', () => {
             }).then(() => {
                 expect(page.query('[data-test=menu]').getAttribute('aria-expanded')).toBe('false');
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(true);
-                expect(statusesOf(statuses)).not.toContain(ModalStatus.Closing);
+                expect(statusesOf(statuses)).not.toContain(DialogStatus.Closing);
             });
         });
     });
@@ -424,14 +424,14 @@ describe('<blak-dialog>', () => {
     it('a cancel coming from an input type=file (file chooser dismissed) does not close it', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: '<input type="file" data-test="file">' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<input type="file" data-test="file">' }, statuses).then(() => {
                 page.query('[data-test=file]').dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
                 return settle();
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(true);
-                expect(statusesOf(statuses)).not.toContain(ModalStatus.Closing);
+                expect(statusesOf(statuses)).not.toContain(DialogStatus.Closing);
             });
         });
     });
@@ -439,35 +439,35 @@ describe('<blak-dialog>', () => {
     it('an Open received while the dialog is closing cancels the closing', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const content = '<button type="button" data-dialog="close" data-test="given-close">x</button>';
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content }, statuses).then(() => {
                 page.query('[data-test=given-close]').click();
-                page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'edit', content: '<p data-test="again">Again</p>' });
+                page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<p data-test="again">Again</p>' });
                 return settle(400);
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(true);
-                expect(statusesOf(statuses)).not.toContain(ModalStatus.Closed);
+                expect(statusesOf(statuses)).not.toContain(DialogStatus.Closed);
                 expect(page.query('[data-test=again]').textContent).toBe('Again');
             });
         });
     });
 
-    it('a click on the overlay closes the overlay only: the dialog listens to Channels.Modal, not to the overlay', () => {
+    it('a click on the overlay closes the overlay only: the dialog listens to Channels.Dialog, not to the overlay', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const overlay = page.query('[data-test=overlay]');
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: '<p>Opened</p>' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: '<p>Opened</p>' }, statuses).then(() => {
                 overlay.click();
                 return vi.waitFor(() => {
                     expect(overlay.hidden).toBe(true);
                 });
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(true);
-                expect(statusesOf(statuses)).not.toContain(ModalStatus.Closing);
+                expect(statusesOf(statuses)).not.toContain(DialogStatus.Closing);
             });
         });
     });
@@ -475,13 +475,13 @@ describe('<blak-dialog>', () => {
     it('a GET that fails once the dialog is open closes it and publishes the load-error toast', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'edit', url: SERVER + '/dialogs/failures?delay=200' });
+            page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'edit', url: SERVER + '/dialogs/failures?delay=200' });
 
             return vi.waitFor(() => {
-                expect(statusesOf(statuses)).toEqual([ModalStatus.Opening, ModalStatus.Opened, ModalStatus.Closing, ModalStatus.Closed]);
+                expect(statusesOf(statuses)).toEqual([DialogStatus.Opening, DialogStatus.Opened, DialogStatus.Closing, DialogStatus.Closed]);
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);
                 expect(toasts).toEqual([
@@ -497,13 +497,13 @@ describe('<blak-dialog>', () => {
 
         return mount(markup).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'slow', url: SERVER + '/dialogs/failures' });
+            page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'slow', url: SERVER + '/dialogs/failures' });
 
             return vi.waitFor(() => {
-                expect(statusesOf(statuses)).toContain(ModalStatus.Closed);
+                expect(statusesOf(statuses)).toContain(DialogStatus.Closed);
             }, { timeout: 3000 }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);
                 expect(toasts).toEqual([
@@ -518,13 +518,13 @@ describe('<blak-dialog>', () => {
 
         return mount(markup).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'bare', url: SERVER + '/dialogs/failures' });
+            page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'bare', url: SERVER + '/dialogs/failures' });
 
             return vi.waitFor(() => {
-                expect(statusesOf(statuses)).toContain(ModalStatus.Closed);
+                expect(statusesOf(statuses)).toContain(DialogStatus.Closed);
             }).then(() => {
                 expect(toasts).toEqual([]);
             });
@@ -534,10 +534,10 @@ describe('<blak-dialog>', () => {
     it('a post that fails publishes the submit-error toast; the dialog stays', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const toasts = record<IToaster>(page.ea, Channels.Toaster);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit', content: formTo('/dialogs/failures') }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit', content: formTo('/dialogs/failures') }, statuses).then(() => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
@@ -554,7 +554,7 @@ describe('<blak-dialog>', () => {
     it('opened with neither url nor content, it shows its default slot; a form of the slot belongs to the page', () => {
         return mount(DIALOG).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const prevented: boolean[] = [];
             const onSubmit = (event: Event): void => {
                 prevented.push(event.defaultPrevented);
@@ -562,7 +562,7 @@ describe('<blak-dialog>', () => {
             };
             page.platform.document.addEventListener('submit', onSubmit);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'edit' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'edit' }, statuses).then(() => {
                 expect(page.host.querySelector('[data-test=slot]')).not.toBe(null);
                 return userEvent.click(page.query('[data-test=slot-submit]'));
             }).then(() => {
@@ -574,26 +574,26 @@ describe('<blak-dialog>', () => {
     });
 });
 
-describe('blak-modal-trigger', () => {
-    it('a click publishes ModalAction.Toggle with its id and url: the dialog opens, a second click closes it', () => {
-        const markup = DIALOG + '<button type="button" blak-modal-trigger="id: edit; url: ' + SERVER + '/dialogs/edit" data-test="trigger">Edit</button>';
+describe('blak-dialog-trigger', () => {
+    it('a click publishes DialogAction.Toggle with its id and url: the dialog opens, a second click closes it', () => {
+        const markup = DIALOG + '<button type="button" blak-dialog-trigger="id: edit; url: ' + SERVER + '/dialogs/edit" data-test="trigger">Edit</button>';
 
         return mount(markup).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
-            const modals = record<IModal>(page.ea, Channels.Modal);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
+            const modals = record<IDialog>(page.ea, Channels.Dialog);
             const trigger = page.query('[data-test=trigger]');
 
             trigger.click();
 
             return vi.waitFor(() => {
-                expect(statusesOf(statuses)).toContain(ModalStatus.Opened);
+                expect(statusesOf(statuses)).toContain(DialogStatus.Opened);
                 expect(page.host.querySelector('[data-test=frame]')).not.toBe(null);
             }).then(() => {
-                expect(modals).toEqual([{ action: ModalAction.Toggle, id: 'edit', url: SERVER + '/dialogs/edit' }]);
+                expect(modals).toEqual([{ action: DialogAction.Toggle, id: 'edit', url: SERVER + '/dialogs/edit' }]);
                 trigger.click();
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses)).toContain(ModalStatus.Closed);
+                    expect(statusesOf(statuses)).toContain(DialogStatus.Closed);
                 });
             });
         });
@@ -616,10 +616,10 @@ describe('AbstractDialog (SPA)', () => {
     it('Open shows it with the title of the opening, the slot of the page; the state classes of the root template reach the host', () => {
         return mount(DRAWER, [AppDrawer]).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
             const dialog = page.query<HTMLDialogElement>('dialog');
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'Edit user' }, statuses).then(() => {
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'drawer', title: 'Edit user' }, statuses).then(() => {
                 expect(dialog.open).toBe(true);
                 expect(dialog.classList.contains('opacity-100')).toBe(true);
                 expect(dialog.getAttribute('aria-label')).toBe('Edit user');
@@ -627,8 +627,8 @@ describe('AbstractDialog (SPA)', () => {
                 expect(page.query('[data-test=drawer-page]').textContent).toBe('The page');
                 expect(page.query('app-drawer').getAttribute('data-dialog-show')).toBe('opacity-100');
                 expect(statuses).toEqual([
-                    { status: ModalStatus.Opening, id: 'drawer' },
-                    { status: ModalStatus.Opened, id: 'drawer' },
+                    { status: DialogStatus.Opening, id: 'drawer' },
+                    { status: DialogStatus.Opened, id: 'drawer' },
                 ]);
             });
         });
@@ -637,16 +637,16 @@ describe('AbstractDialog (SPA)', () => {
     it('Open on a dialog already open only renews its title', () => {
         return mount(DRAWER, [AppDrawer]).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'New user' }, statuses).then(() => {
-                page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'Edit user' });
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'drawer', title: 'New user' }, statuses).then(() => {
+                page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'drawer', title: 'Edit user' });
                 return settle();
             }).then(() => {
                 expect(page.query('[data-test=drawer-title]').textContent).toBe('Edit user');
                 expect(statuses).toEqual([
-                    { status: ModalStatus.Opening, id: 'drawer' },
-                    { status: ModalStatus.Opened, id: 'drawer' },
+                    { status: DialogStatus.Opening, id: 'drawer' },
+                    { status: DialogStatus.Opened, id: 'drawer' },
                 ]);
             });
         });
@@ -655,26 +655,26 @@ describe('AbstractDialog (SPA)', () => {
     it('Close and [data-dialog=close] close it; the title is cleared, Closed carries the id', () => {
         return mount(DRAWER, [AppDrawer]).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'Edit user' }, statuses).then(() => {
-                page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Close, id: 'drawer' });
+            return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'drawer', title: 'Edit user' }, statuses).then(() => {
+                page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Close, id: 'drawer' });
                 return vi.waitFor(() => {
-                    expect(statuses).toContainEqual({ status: ModalStatus.Closed, id: 'drawer' });
+                    expect(statuses).toContainEqual({ status: DialogStatus.Closed, id: 'drawer' });
                 });
             }).then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);
                 expect(page.query('[data-test=drawer-title]').textContent).toBe('');
-                return openDialog(page, <IModal>{ action: ModalAction.Open, id: 'drawer', title: 'Again' }, statuses);
+                return openDialog(page, <IDialog>{ action: DialogAction.Open, id: 'drawer', title: 'Again' }, statuses);
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses).filter((status) => status === ModalStatus.Opened).length).toBe(2);
+                    expect(statusesOf(statuses).filter((status) => status === DialogStatus.Opened).length).toBe(2);
                 });
             }).then(() => {
                 return userEvent.click(page.query('[data-test=drawer-close]'));
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(statusesOf(statuses).filter((status) => status === ModalStatus.Closed).length).toBe(2);
+                    expect(statusesOf(statuses).filter((status) => status === DialogStatus.Closed).length).toBe(2);
                 });
             });
         });
@@ -683,9 +683,9 @@ describe('AbstractDialog (SPA)', () => {
     it('a dialog ignores the openings of another id', () => {
         return mount(DRAWER, [AppDrawer]).then((page) => {
             mounted = page;
-            const statuses = record<IModalStatus>(page.ea, Channels.ModalStatus);
+            const statuses = record<IDialogStatus>(page.ea, Channels.DialogStatus);
 
-            page.ea.publish(Channels.Modal, <IModal>{ action: ModalAction.Open, id: 'other', title: 'Other' });
+            page.ea.publish(Channels.Dialog, <IDialog>{ action: DialogAction.Open, id: 'other', title: 'Other' });
 
             return settle().then(() => {
                 expect(page.query<HTMLDialogElement>('dialog').open).toBe(false);

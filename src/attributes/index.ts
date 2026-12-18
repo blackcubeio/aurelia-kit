@@ -7,7 +7,7 @@ export { BlakTabsCustomAttribute } from './tabs';
 export { BlakProfileCustomAttribute } from './profile';
 export { BlakToasterTriggerCustomAttribute } from './toaster-trigger';
 export { BlakAlertCustomAttribute } from './alert';
-export { BlakModalTriggerCustomAttribute } from './modal-trigger';
+export { BlakDialogTriggerCustomAttribute } from './dialog-trigger';
 export { BlakPagerCustomAttribute } from './pager';
 export { BlakAjaxifyTriggerCustomAttribute } from './ajaxify-trigger';
 export { BlakPopoverCustomAttribute } from './popover';

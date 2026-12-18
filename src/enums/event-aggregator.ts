@@ -1,8 +1,8 @@
 export enum Channels {
     Overlay = 'blak:overlay',
     OverlayStatus = 'blak:overlay:status',
-    Modal = 'blak:modal',
-    ModalStatus = 'blak:modal:status',
+    Dialog = 'blak:dialog',
+    DialogStatus = 'blak:dialog:status',
     Toaster = 'blak:toaster',
     ToasterStatus = 'blak:toaster:status',
     Menu = 'blak:menu',
@@ -50,12 +50,12 @@ export enum ProfileStatus {
     Opened = 'opened',
     Closed = 'closed',
 }
-export enum ModalAction {
+export enum DialogAction {
     Open = 'open',
     Close = 'close',
     Toggle = 'toggle',
 }
-export enum ModalStatus {
+export enum DialogStatus {
     Opening = 'opening',
     Closing = 'closing',
     Opened = 'opened',
@@ -141,7 +141,7 @@ export enum UiIcon {
 /**
  * Primary actions of a dialog response (mutually exclusive)
  */
-export enum DialogAction {
+export enum DialogResponseAction {
     Keep = 'keep',
     Close = 'close',
     RefreshAndClose = 'refreshAndClose',
