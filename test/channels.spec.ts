@@ -209,7 +209,7 @@ const TOASTERS = [
 ];
 
 describe.each(TOASTERS)('$name', (toaster) => {
-    it('Add announces Added with the id of the toast; once shown, Remove announces Removed when it is gone; nothing on Channels.Toaster', () => {
+    it('Add announces Added with the id of the toast, Remove right after announces Removed once it is gone; nothing on Channels.Toaster', () => {
         return mount(toaster.markup, toaster.registrations).then((page) => {
             mounted = page;
             const statuses = record<IToasterStatus>(page.ea, Channels.ToasterStatus);
@@ -220,8 +220,6 @@ describe.each(TOASTERS)('$name', (toaster) => {
             page.ea.publish(Channels.Toaster, added);
             return vi.waitFor(() => {
                 expect(statuses).toEqual([{ status: ToasterStatus.Added, id: 't1' }]);
-            }).then(() => {
-                return settle(200);
             }).then(() => {
                 page.ea.publish(Channels.Toaster, removed);
                 return vi.waitFor(() => {
