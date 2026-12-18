@@ -1,4 +1,4 @@
-import {customAttribute, ILogger, INode, resolve} from "aurelia";
+import {customAttribute, ILogger, INode, IPlatform, resolve} from "aurelia";
 import {ITrapFocusService} from '../services/trap-focus-service';
 import {setState} from '../utils/state-classes';
 
@@ -34,6 +34,7 @@ export class BleetDropdownCustomAttribute {
         private readonly logger: ILogger = resolve(ILogger).scopeTo('bleet-dropdown'),
         private readonly element: HTMLElement = resolve(INode) as HTMLElement,
         private readonly trapFocusService: ITrapFocusService = resolve(ITrapFocusService),
+        private readonly p: IPlatform = resolve(IPlatform),
     ) {
         this.logger.trace('constructor')
     }
@@ -366,7 +367,7 @@ export class BleetDropdownCustomAttribute {
 
     private swapItemClasses() {
         Array.from((this.select as HTMLSelectElement).options).forEach((option) => {
-            const item = this.itemsContainer?.querySelector(`[data-value="${CSS.escape(option.value)}"]`) as HTMLElement | null | undefined;
+            const item = this.itemsContainer?.querySelector(`[data-value="${this.p.window.CSS.escape(option.value)}"]`) as HTMLElement | null | undefined;
             if (item !== undefined && item !== null) {
                 const checkmark = item.querySelector('[data-dropdown=item-check]') as HTMLElement | null;
 

@@ -22,13 +22,13 @@ export class StorageService
     {
         this.logger.trace('load', key);
         let result = def;
-        const value = localStorage.getItem(key);
+        const value = this.p.window.localStorage.getItem(key);
         if (value !== null) {
             try {
                 result = JSON.parse(value);
-            } catch (error) {
+            } catch (error: unknown) {
                 this.logger.warn('load: unreadable value removed', key, error);
-                localStorage.removeItem(key);
+                this.p.window.localStorage.removeItem(key);
             }
         }
         return result;
@@ -37,12 +37,12 @@ export class StorageService
     public save(key: string, value: unknown): void
     {
         this.logger.trace('save', key, value);
-        localStorage.setItem(key, JSON.stringify(value));
+        this.p.window.localStorage.setItem(key, JSON.stringify(value));
     }
 
     public remove(key: string): void
     {
         this.logger.trace('remove', key);
-        localStorage.removeItem(key);
+        this.p.window.localStorage.removeItem(key);
     }
 }
