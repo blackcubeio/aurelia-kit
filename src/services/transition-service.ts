@@ -22,12 +22,12 @@ export class TransitionService
                 securityTimeout = undefined;
             }
             element.removeEventListener('transitionend', endTransition);
-            if (after) {
+            if (after !== undefined && after !== null) {
                 this.logger.trace('after()');
                 after(element);
             }
         }
-        if (before) {
+        if (before !== undefined && before !== null) {
             securityTimeout = this.p.setTimeout(endTransition, this.securityTimeout);
             element.addEventListener('transitionend', endTransition);
             this.p.requestAnimationFrame(() => {
