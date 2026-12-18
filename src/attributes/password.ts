@@ -43,15 +43,15 @@ export class BleetPasswordCustomAttribute
 
         const isPassword = this.input?.type === 'password';
 
-        if (this.input) {
-            this.input.type = isPassword ? 'text' : 'password';
+        if (this.input !== undefined && this.input !== null) {
+            this.input.type = isPassword === true ? 'text' : 'password';
         }
 
-        if (this.iconHidden) {
-            setState(this.iconHidden, 'password', isPassword ? 'hide' : 'show');
+        if (this.iconHidden !== undefined && this.iconHidden !== null) {
+            setState(this.iconHidden, 'password', isPassword === true ? 'hide' : 'show');
         }
-        if (this.iconVisible) {
-            setState(this.iconVisible, 'password', isPassword ? 'show' : 'hide');
+        if (this.iconVisible !== undefined && this.iconVisible !== null) {
+            setState(this.iconVisible, 'password', isPassword === true ? 'show' : 'hide');
         }
     }
 }
