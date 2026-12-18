@@ -170,8 +170,9 @@ function serveDialogs(string $route): array
         case 'POST /dialogs/ajaxifies':
             $served = answer(200, [
                 'ajaxify' => [
-                    'action' => 'refresh',
                     'id' => 'list',
+                    'url' => null,
+                    'action' => 'refresh',
                 ],
             ]);
             break;
@@ -218,8 +219,9 @@ function serveAjaxify(string $route): array
                     'content' => 'Updated.',
                 ],
                 'ajaxify' => [
-                    'action' => 'refresh',
                     'id' => 'zone',
+                    'url' => null,
+                    'action' => 'refresh',
                 ],
             ]);
             break;

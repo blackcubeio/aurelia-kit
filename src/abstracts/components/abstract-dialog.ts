@@ -123,7 +123,7 @@ export abstract class AbstractDialog {
 
     private onDialogClick = (event: MouseEvent): void => {
         const target = event.target as HTMLElement;
-        if (target.closest('[data-dialog="close"]')) {
+        if (target.closest('[data-dialog="close"]') !== null) {
             event.preventDefault();
             this.close();
         }

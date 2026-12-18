@@ -82,12 +82,12 @@ export class BleetMenuCustomAttribute
      * closes it on a click.
      */
     private open(fromOverlay: boolean = false) {
-        if (!this.isOpen) {
+        if (this.isOpen === false) {
             this.logger.trace('open');
             this.isOpen = true;
             const opener = this.p.document.activeElement as HTMLElement;
             this.transitionService.run(this.element, (element: HTMLElement) => {
-                if (!fromOverlay) {
+                if (fromOverlay === false) {
                     this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Open});
                 }
                 this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Opening});
@@ -108,7 +108,7 @@ export class BleetMenuCustomAttribute
      * frame it opens, the trap is not started yet: the menu is hidden at once.
      */
     private close(fromOverlay: boolean = false) {
-        if (this.isOpen) {
+        if (this.isOpen === true) {
             this.logger.trace('close');
             this.closingFromOverlay = fromOverlay;
             this.trapFocusService.stop().catch((error: unknown) => {
@@ -125,7 +125,7 @@ export class BleetMenuCustomAttribute
         this.closingFromOverlay = false;
         this.transitionService.run(this.element, (element: HTMLElement) => {
             this.ea.publish(Channels.MenuStatus, <IMenuStatus>{status: MenuStatus.Closing});
-            if (!fromOverlay) {
+            if (fromOverlay === false) {
                 this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Close});
             }
             setState(element, 'menu', 'hide');
@@ -161,8 +161,8 @@ export class BleetMenuCustomAttribute
 
     private onClickToggleButtons = (event: MouseEvent) => {
         const target = event.target as HTMLElement;
-        const btn = target.closest('[data-menu^="toggle-button"]') as HTMLButtonElement;
-        if (btn && btn.matches('[data-menu^="toggle-button"]')) {
+        const btn = target.closest('[data-menu^="toggle-button"]') as HTMLButtonElement | null;
+        if (btn !== null && btn.matches('[data-menu^="toggle-button"]') === true) {
             event.preventDefault();
             this.toggleButton(btn);
         }

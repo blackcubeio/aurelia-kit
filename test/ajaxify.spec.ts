@@ -257,7 +257,7 @@ describe('bleet-ajaxify-trigger', () => {
                 expect(checkbox?.checked).toBe(false);
                 expect(trigger.hasAttribute('data-test')).toBe(false);
                 expect(toasts).toEqual([{ action: ToasterAction.Add, toast: { level: 'success', content: 'Updated.' } }]);
-                expect(ajaxifies).toEqual([{ action: AjaxifyAction.Refresh, id: 'zone' }]);
+                expect(ajaxifies).toEqual([{ id: 'zone', url: null, action: AjaxifyAction.Refresh }]);
             });
         });
     });

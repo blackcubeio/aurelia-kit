@@ -43,29 +43,32 @@ export class BleetPopoverCustomAttribute {
     }
 
     private onPopover = (payload: IPopover) => {
-        if (payload.id !== this.id) return;
-
-        switch (payload.action) {
-            case PopoverAction.Open:
-                this.open(payload.rect);
-                break;
-            case PopoverAction.Close:
-                this.close();
-                break;
-            case PopoverAction.Toggle:
-                if (this.isOpen) {
-                    this.close();
-                } else {
+        if (payload.id === this.id) {
+            switch (payload.action) {
+                case PopoverAction.Open:
                     this.open(payload.rect);
-                }
-                break;
+                    break;
+                case PopoverAction.Close:
+                    this.close();
+                    break;
+                case PopoverAction.Toggle:
+                    if (this.isOpen === true) {
+                        this.close();
+                    } else {
+                        this.open(payload.rect);
+                    }
+                    break;
+                default:
+                    this.logger.trace('onPopover unhandled', payload);
+                    break;
+            }
         }
     };
 
     private open(rect?: DOMRect) {
         this.isOpen = true;
         setState(this.element, 'popover', 'show');
-        if (rect) {
+        if (rect !== undefined && rect !== null) {
             this.positionAt(rect);
         }
         this.ea.publish(Channels.PopoverStatus, <IPopoverStatus>{
@@ -92,9 +95,13 @@ export class BleetPopoverCustomAttribute {
         let top = rect.top - popoverRect.height - 10;
         let left = rect.left + (rect.width / 2) - (popoverRect.width / 2);
 
-        if (top < 4) top = rect.bottom + 10;
+        if (top < 4) {
+            top = rect.bottom + 10;
+        }
 
-        if (left < 4) left = 4;
+        if (left < 4) {
+            left = 4;
+        }
         if (left + popoverRect.width > this.p.window.innerWidth - 4) {
             left = this.p.window.innerWidth - popoverRect.width - 4;
         }

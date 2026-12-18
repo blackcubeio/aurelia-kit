@@ -189,7 +189,7 @@ const DefaultComponents: IRegistry[] = [
 function createBleetConfiguration(optionsCallback?: (options: ConfigInterface) => void) {
     return {
         register(container: IContainer) {
-            const apiConfiguration = optionsCallback ? ApiConfiguration.customize(optionsCallback) : ApiConfiguration;
+            const apiConfiguration = optionsCallback !== undefined && optionsCallback !== null ? ApiConfiguration.customize(optionsCallback) : ApiConfiguration;
             apiConfiguration.register(container);
 
             return container.register(...DefaultComponents);

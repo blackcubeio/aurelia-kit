@@ -25,8 +25,8 @@ export class BleetTabsCustomAttribute {
         const activeButton = this.element.querySelector('[data-tabs^="tab-"][aria-selected="true"]');
         const inactiveButton = this.element.querySelector('[data-tabs^="tab-"][aria-selected="false"]');
 
-        this.activeClasses = activeButton?.className || '';
-        this.inactiveClasses = inactiveButton?.className || '';
+        this.activeClasses = activeButton !== null ? activeButton.className : '';
+        this.inactiveClasses = inactiveButton !== null ? inactiveButton.className : '';
 
         this.select = this.element.querySelector('select') as HTMLSelectElement;
     }
@@ -38,7 +38,7 @@ export class BleetTabsCustomAttribute {
             button.addEventListener('click', this.onClickTab);
         });
 
-        if (this.select) {
+        if (this.select !== undefined && this.select !== null) {
             this.select.addEventListener('change', this.onChangeSelect);
         }
     }
@@ -50,7 +50,7 @@ export class BleetTabsCustomAttribute {
             button.removeEventListener('click', this.onClickTab);
         });
 
-        if (this.select) {
+        if (this.select !== undefined && this.select !== null) {
             this.select.removeEventListener('change', this.onChangeSelect);
         }
     }
@@ -58,10 +58,10 @@ export class BleetTabsCustomAttribute {
     private onClickTab = (event: Event) => {
         this.logger.trace('onClickTab', event);
         event.preventDefault();
-        const tabIndex = (event.currentTarget as HTMLElement).getAttribute('data-tabs')?.replace('tab-', '') || '0';
+        const tabIndex = this.indexOf((event.currentTarget as HTMLElement).getAttribute('data-tabs'), 'tab-');
 
         this.element.querySelectorAll('[data-tabs^="tab-"]').forEach((button: Element) => {
-            const buttonTabIndex = button.getAttribute('data-tabs')?.replace('tab-', '') || '0';
+            const buttonTabIndex = this.indexOf(button.getAttribute('data-tabs'), 'tab-');
             if (buttonTabIndex === tabIndex) {
                 button.setAttribute('aria-selected', 'true');
                 button.className = this.activeClasses;
@@ -72,7 +72,7 @@ export class BleetTabsCustomAttribute {
         });
 
         this.element.querySelectorAll('[data-tabs^="panel-"]').forEach((panel: Element) => {
-            const panelIndex = panel.getAttribute('data-tabs')?.replace('panel-', '') || '0';
+            const panelIndex = this.indexOf(panel.getAttribute('data-tabs'), 'panel-');
             if (panelIndex === tabIndex) {
                 (panel as HTMLElement).hidden = false;
                 panel.setAttribute('aria-hidden', 'false');
@@ -82,7 +82,7 @@ export class BleetTabsCustomAttribute {
             }
         });
 
-        if (this.select && this.select.value !== tabIndex) {
+        if (this.select !== undefined && this.select !== null && this.select.value !== tabIndex) {
             this.select.value = tabIndex;
             this.select.dispatchEvent(new Event('change', { bubbles: true }));
         }
@@ -91,10 +91,21 @@ export class BleetTabsCustomAttribute {
     private onChangeSelect = (event: Event) => {
         this.logger.trace('onChangeSelect', event);
         const tabIndex = this.select?.value;
-        const button = this.element.querySelector(`[data-tabs="tab-${tabIndex}"]`) as HTMLElement;
+        const button = this.element.querySelector(`[data-tabs="tab-${tabIndex}"]`) as HTMLElement | null;
 
-        if (button) {
+        if (button !== null) {
             button.click();
         }
+    }
+
+    /**
+     * The index of a data-tabs value (tab-N, panel-N): '0' when the attribute is missing or holds the prefix alone.
+     */
+    private indexOf(attribute: string | null, prefix: string): string {
+        let index = '0';
+        if (attribute !== null && attribute.replace(prefix, '') !== '') {
+            index = attribute.replace(prefix, '');
+        }
+        return index;
     }
 }

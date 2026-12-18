@@ -62,13 +62,16 @@ export class BleetToasterCustomAttribute {
 
     private onToasterEvent = (data: IToaster) => {
         this.logger.trace('onToasterEvent', data);
-        if (data.action === ToasterAction.Add && data.toast) {
+        if (data.action === ToasterAction.Add && data.toast !== undefined && data.toast !== null) {
             const toast = buildToast(data.toast);
-            if (!this.toasts.has(toast.id)) {
+            if (this.toasts.has(toast.id) === false) {
                 this.add(toast);
             }
-        } else if (data.action === ToasterAction.Remove && data.toast?.id) {
-            this.close(data.toast.id);
+        } else if (data.action === ToasterAction.Remove && data.toast !== undefined && data.toast !== null) {
+            const removedId = data.toast.id;
+            if (removedId !== undefined && removedId !== null && removedId !== '') {
+                this.close(removedId);
+            }
         }
     }
 
@@ -88,7 +91,7 @@ export class BleetToasterCustomAttribute {
             }
 
             const titleElement = toastElement.querySelector('[data-toaster="title"]');
-            if (toast.title) {
+            if (toast.title !== undefined && toast.title !== null && toast.title !== '') {
                 titleElement?.replaceChildren(toast.title);
             } else {
                 titleElement?.remove();
@@ -96,7 +99,7 @@ export class BleetToasterCustomAttribute {
 
             const contentElement = toastElement.querySelector('[data-toaster="content"]');
             if (contentElement !== null) {
-                contentElement.innerHTML = toast.content || '';
+                contentElement.innerHTML = toast.content !== undefined && toast.content !== null ? toast.content : '';
             }
 
             toastElement.querySelector('[data-toaster="close"]')?.addEventListener('click', (event: Event) => {

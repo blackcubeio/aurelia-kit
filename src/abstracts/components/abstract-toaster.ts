@@ -78,13 +78,16 @@ export abstract class AbstractToaster {
     }
 
     private onToasterEvent = (data: IToaster): void => {
-        if (data.action === ToasterAction.Add && data.toast) {
+        if (data.action === ToasterAction.Add && data.toast !== undefined && data.toast !== null) {
             const toast = buildToast(data.toast);
             if (this.entries.has(toast.id) === false) {
                 this.add(toast);
             }
-        } else if (data.action === ToasterAction.Remove && data.toast?.id) {
-            this.close(data.toast.id);
+        } else if (data.action === ToasterAction.Remove && data.toast !== undefined && data.toast !== null) {
+            const removedId = data.toast.id;
+            if (removedId !== undefined && removedId !== null && removedId !== '') {
+                this.close(removedId);
+            }
         }
     }
 

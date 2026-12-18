@@ -37,17 +37,17 @@ export class BleetOverlayCustomAttribute {
     }
 
     private toggle(fromOverlay: boolean = false) {
-        if (this.element.hidden) {
+        if (this.element.hidden === true) {
             this.open(fromOverlay);
         } else {
             this.close(fromOverlay);
         }
     }
     private open(fromOverlay: boolean = false) {
-        if (this.element.hidden) {
+        if (this.element.hidden === true) {
             this.logger.trace('open');
             this.transitionService.run(this.element, (element: HTMLElement) => {
-                if (fromOverlay) {
+                if (fromOverlay === true) {
                     this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Open});
                 }
                 this.ea.publish(Channels.OverlayStatus, <IOverlayStatus>{status: OverlayStatus.Opening});
@@ -63,9 +63,9 @@ export class BleetOverlayCustomAttribute {
         }
     }
     private close(fromOverlay: boolean = false) {
-        if (!this.element.hidden) {
+        if (this.element.hidden === false) {
             this.transitionService.run(this.element, (element: HTMLElement) => {
-                if (fromOverlay) {
+                if (fromOverlay === true) {
                     this.ea.publish(Channels.Overlay, <IOverlay>{action: OverlayAction.Close});
                 }
                 this.ea.publish(Channels.OverlayStatus, <IOverlayStatus>{status: OverlayStatus.Closing});

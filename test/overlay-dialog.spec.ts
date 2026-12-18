@@ -326,7 +326,7 @@ describe('<bleet-dialog>', () => {
                 return userEvent.click(page.query('[data-test=given-submit]'));
             }).then(() => {
                 return vi.waitFor(() => {
-                    expect(ajaxifies).toEqual([{ action: AjaxifyAction.Refresh, id: 'list' }]);
+                    expect(ajaxifies).toEqual([{ id: 'list', url: null, action: AjaxifyAction.Refresh }]);
                 });
             });
         });
