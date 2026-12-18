@@ -37,9 +37,9 @@ export class BleetPagerCustomAttribute {
     private onChangeSelect = (event: Event) => {
         this.logger.trace('onChangeSelect', event);
         const pageNumber = this.select?.value;
-        const link = this.element.querySelector(`[data-pager="page-${pageNumber}"]`) as HTMLElement;
+        const link = this.element.querySelector(`[data-pager="page-${pageNumber}"]`) as HTMLElement | null;
 
-        if (link) {
+        if (link !== null) {
             link.click();
         }
     }
