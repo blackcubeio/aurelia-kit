@@ -41,7 +41,8 @@ export class BleetAjaxify {
     }
 
     /**
-     * Only the events of its id: an event without id, or with an empty one, reaches no zone.
+     * Only the events of its id: an event without id, or with an empty one, reaches no zone. The url and the method may come
+     * from the server JSON (AureliaCommunication::ajaxify() sends a null url): null, like undefined and '', is no value.
      */
     private onEvent = (data: IAjaxify): Promise<void> => {
         this.logger.trace('onEvent', data);
@@ -62,10 +63,10 @@ export class BleetAjaxify {
      * Refresh: GET to fetch fresh content (existing behavior).
      */
     private handleRefresh(data: IAjaxify): Promise<void> {
-        const url = data.url !== undefined && data.url !== '' ? data.url : this.url;
+        const url = data.url !== undefined && data.url !== null && data.url !== '' ? data.url : this.url;
         let refreshed: Promise<void> = Promise.resolve();
 
-        if (url !== undefined && url.length > 1) {
+        if (url !== undefined && url !== null && url.length > 1) {
             this.logger.debug(`Refresh id=${this.id} from url=${url}`);
 
             refreshed = this.apiService
@@ -89,17 +90,17 @@ export class BleetAjaxify {
      * URL fallback: event url -> component url -> closest form action.
      */
     private handleRun(data: IAjaxify): Promise<void> {
-        let url = data.url !== undefined && data.url !== '' ? data.url : this.url;
+        let url = data.url !== undefined && data.url !== null && data.url !== '' ? data.url : this.url;
         let ran: Promise<void> = Promise.resolve();
-        if (url === undefined || url.length <= 1) {
+        if (url === undefined || url === null || url.length <= 1) {
             const form = this.findForm();
             if (form !== null) {
                 url = form.action;
             }
         }
 
-        if (url !== undefined && url.length > 1) {
-            const method = (data.method !== undefined && data.method !== '' ? data.method : 'POST').toUpperCase();
+        if (url !== undefined && url !== null && url.length > 1) {
+            const method = (data.method !== undefined && data.method !== null && data.method !== '' ? data.method : 'POST').toUpperCase();
             this.logger.debug(`Run id=${this.id} method=${method} url=${url}`);
 
             let builder = this.apiService
