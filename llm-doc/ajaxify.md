@@ -1,0 +1,55 @@
+# aurelia-kit — Ajaxify
+
+Files: `src/components/blak-ajaxify.ts`, `src/attributes/ajaxify-trigger.ts`.
+
+## `<blak-ajaxify>`
+
+Bindables `id`, `url`. Template: the default slot while `ajaxedView` is null, then `<au-compose
+template.bind="ajaxedView">`. Subscribes `Channels.Ajaxify` at `attaching`.
+
+| | Behaviour | Ref |
+|---|---|---|
+| targeting | `isTargeted(data.id, id)`: no id → every zone | `src/components/blak-ajaxify.ts:52` |
+| `refresh` | url = event url (non empty) else own `url`; needs `length > 1`; `api.url(url).withInputCodec(AjaxifyCodec.codec).toText().get()` → `ajaxedView = body` | `:65-86` |
+| `run` | url = event url else own url else `action` of `findForm()`; method = event `method` (non empty) else `POST`, uppercased; body: `FormData` → `fromMultipart`, other object → `fromJson`, none → `fromMultipart(new FormData(findForm()))` when a form; `.toText().request(method)` → `ajaxedView = body` | `:92-137` |
+| `findForm()` | `element.querySelector('form') ?? element.closest('form')` | `:40-42` |
+| failure | logged; the content stays | |
+| no url | `run`: warning logged | `:133-135` |
+
+`null` from the server JSON counts as no value (url, method). An event without id reaches every zone
+(`test/ajaxify.spec.ts:114`).
+
+## `blak-ajaxify-trigger`
+
+| Bindable | Default | |
+|---|---|---|
+| `url` (default property) | `''` | else `form.action` of `closest('form')` |
+| `verb` | `''` | else `form.method` of the closest form, else `POST` |
+| `event` | `click` | listened on the element |
+| `id` | `''` | adds `[data-ajaxify="<id>"]` of the closest form |
+| `mode` | `classic` | `AjaxifyTriggerMode.Classic` / `PublishOnly` (`publishOnly`) |
+| `target` | `''` | publishOnly: the `<blak-ajaxify>` id |
+| `method` | `POST` | publishOnly: the method of the published `run` |
+| `errorTitle`, `errorContent` | `''` | danger toast (5000 ms) on failure; no content → only logged |
+
+The event: `preventDefault`, `stopPropagation` (`src/attributes/ajaxify-trigger.ts:57-69`).
+
+### classic
+
+| Step | Ref |
+|---|---|
+| FormData: inputs/selects/textareas INSIDE the element (checkbox/radio when checked, value or `on`; named only), the submitter of a `SubmitEvent`, `_csrf` of the closest form, `[data-ajaxify="<id>"]` of the form | `:170-215` |
+| `api.url(url).fromMultipart(fd).request<IAjaxifyResponse>(verb)` | `:126-130` |
+| answer `element` → `syncElement` in place: attributes copied/removed, input value/checked, children aligned by index | `:243-280` |
+| answer `toast` → `Toaster` add; `ajaxify` → `Ajaxify` publish | `:138-147` |
+| no url → warning | `:164-166` |
+
+```typescript
+interface IAjaxifyResponse { element?: string; toast?: IToast; ajaxify?: IAjaxify; }   // not exported
+```
+
+### publishOnly
+
+No request: for each `[data-ajaxify="<id>"]` field of the form with `data-ajaxify-target`, copy its value into
+`input[name=<target>]` of the element; enable the disabled fields of the element; publish
+`Ajaxify { action: run, id: target, url (or undefined), method }` (`:78-110`).
