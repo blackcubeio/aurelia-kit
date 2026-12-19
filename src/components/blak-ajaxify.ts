@@ -42,8 +42,9 @@ export class BlakAjaxify {
     }
 
     /**
-     * Only the events of its id: an event without id, or with an empty one, reaches no zone. The url and the method may come
-     * from the server JSON (AureliaCommunication::ajaxify() sends a null url): null, like undefined and '', is no value.
+     * An event without id (missing, null or empty) reaches every zone, an event with an id the zone that has it. The url
+     * and the method may come from the server JSON (AureliaCommunication::ajaxify() sends a null url): null, like
+     * undefined and '', is no value.
      */
     private onEvent = (data: IAjaxify): Promise<void> => {
         this.logger.trace('onEvent', data);
