@@ -166,6 +166,7 @@ export class BlakDropdownCustomAttribute {
 
     private onStopTrapFocus = () => {
         this.logger.trace('onStopTrapFocus');
+        (this.button as HTMLButtonElement).ariaExpanded = 'false';
         this.itemsPlace!.hidden = true;
         if (this.searchInput !== undefined && this.searchInput !== null) {
             this.searchInput.value = '';
