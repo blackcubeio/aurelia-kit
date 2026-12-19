@@ -75,7 +75,8 @@ Behavior:
 - The items chosen and their check get their show classes, the others their hide classes; `aria-selected` follows.
 - The button opens the panel (`aria-expanded`, `hidden` removed) and traps the focus in it: on the search field, else
   on the item chosen. The panel comes into view, then the item chosen — `nearest`: the page does not move. Escape and a
-  click outside close it; the panel does not open while the select is disabled.
+  click outside close it; every closing sets `aria-expanded` back to `false`, which a `<blak-dialog>` holding the
+  dropdown reads on Escape. The panel does not open while the select is disabled.
 - A choice sets the option of the select and dispatches a bubbling `change` on it. Single: the panel closes. Multiple:
   the option is toggled, the panel stays open.
 - A disabled `<option>` gives an item shown but never chosen: `disabled`, `aria-disabled`, its

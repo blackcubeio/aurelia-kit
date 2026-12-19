@@ -16,7 +16,7 @@ Files: `src/attributes/overlay.ts`, `src/abstracts/components/abstract-dialog.ts
 
 | | Behaviour | Ref |
 |---|---|---|
-| bindable | `id` | `:18` |
+| bindable | `id` | `src/abstracts/components/abstract-dialog.ts:18` |
 | `title` | set from `data.title` at the opening, cleared once closed | `:46-49`, `:67` |
 | open | `closing = false`; run → before: `Overlay` open, `Opening`, `showModal()`, next frame `setState(dialog, show, source: host)`; after: `Opened` | `:74-86` |
 | close | `closing = true`; run → before (if still closing): `Closing`, `Overlay` close, `setState(hide)`; after (if still closing): `dialog.close()`, `title = ''`, `clear()`, `Closed` | `:55-72` |
