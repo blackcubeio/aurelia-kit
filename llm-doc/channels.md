@@ -42,7 +42,7 @@ Status payloads: `{ status, id? }`; the id is the component's (the toast's for `
 | `blak-toast` | — | `Toaster` add, once attached (after `DOMContentLoaded`, in a queued task) | `src/attributes/toast.ts:26-54` |
 | `blak-toaster-trigger` | — | `Toaster` add on click | `src/attributes/toaster-trigger.ts:43-58` |
 | `blak-badge` | `Badge` (`remove`) | `BadgeStatus` `removed` | `src/attributes/badge.ts:45-62` |
-| `<blak-ajaxify>` | `Ajaxify` | — | `src/components/blak-ajaxify.ts:48-60` |
+| `<blak-ajaxify>` | `Ajaxify` | — | `src/components/blak-ajaxify.ts:49-61` |
 | `blak-ajaxify-trigger` | — | `Ajaxify` (publishOnly; answer `ajaxify`), `Toaster` (answer `toast`, error) | `src/attributes/ajaxify-trigger.ts:104-109`, `:138-162` |
 | `blak-first-error` | `Form` | — | `src/attributes/first-error.ts:37-48` |
 | bridges (`aurelia-bridge-resumablejs`) | `Upload` | — | |

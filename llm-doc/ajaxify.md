@@ -9,12 +9,12 @@ template.bind="ajaxedView">`. Subscribes `Channels.Ajaxify` at `attaching`.
 
 | | Behaviour | Ref |
 |---|---|---|
-| targeting | `isTargeted(data.id, id)`: no id → every zone | `src/components/blak-ajaxify.ts:52` |
-| `refresh` | url = event url (non empty) else own `url`; needs `length > 1`; `api.url(url).withInputCodec(AjaxifyCodec.codec).toText().get()` → `ajaxedView = body` | `:65-86` |
-| `run` | url = event url else own url else `action` of `findForm()`; method = event `method` (non empty) else `POST`, uppercased; body: `FormData` → `fromMultipart`, other object → `fromJson`, none → `fromMultipart(new FormData(findForm()))` when a form; `.toText().request(method)` → `ajaxedView = body` | `:92-137` |
+| targeting | `isTargeted(data.id, id)`: no id → every zone | `src/components/blak-ajaxify.ts:53` |
+| `refresh` | url = event url (non empty) else own `url`; needs `length > 1`; `api.url(url).withInputCodec(AjaxifyCodec.codec).toText().get()` → `ajaxedView = body` | `:66-87` |
+| `run` | url = event url else own url else `action` of `findForm()`; method = event `method` (non empty) else `POST`, uppercased; body: `FormData` → `fromMultipart`, other object → `fromJson`, none → `fromMultipart(new FormData(findForm()))` when a form; `.toText().request(method)` → `ajaxedView = body` | `:93-138` |
 | `findForm()` | `element.querySelector('form') ?? element.closest('form')` | `:40-42` |
 | failure | logged; the content stays | |
-| no url | `run`: warning logged | `:133-135` |
+| no url | `run`: warning logged | `:134-136` |
 
 `null` from the server JSON counts as no value (url, method). An event without id reaches every zone
 (`test/ajaxify.spec.ts:114`).
