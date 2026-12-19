@@ -343,6 +343,34 @@ describe('blak-dropdown', () => {
         });
     });
 
+    it('Escape and a click outside set aria-expanded back to false: a dialog that holds it reads it', () => {
+        return mount(dropdownMarkup({})).then((page) => {
+            mounted = page;
+            const button = page.query('[data-test=button]');
+
+            return openPanel(page).then(() => {
+                expect(button.getAttribute('aria-expanded')).toBe('true');
+                return userEvent.keyboard('{Escape}');
+            }).then(() => {
+                return vi.waitFor(() => {
+                    expect(page.query('[data-test=items]').hidden).toBe(true);
+                });
+            }).then(() => {
+                expect(button.getAttribute('aria-expanded')).toBe('false');
+                return openPanel(page);
+            }).then(() => {
+                expect(button.getAttribute('aria-expanded')).toBe('true');
+                return userEvent.click(page.query('[data-test=outside]'));
+            }).then(() => {
+                return vi.waitFor(() => {
+                    expect(page.query('[data-test=items]').hidden).toBe(true);
+                });
+            }).then(() => {
+                expect(button.getAttribute('aria-expanded')).toBe('false');
+            });
+        });
+    });
+
     it('the search takes the focus, filters the items and their groups, shows the empty text; closing clears it', () => {
         return mount(dropdownMarkup({ searchable: true })).then((page) => {
             mounted = page;

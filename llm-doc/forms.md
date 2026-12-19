@@ -23,20 +23,20 @@ the first `input` of the element.
 
 | | Behaviour | Ref |
 |---|---|---|
-| build | `itemsContainer` emptied; per `<option>` / `<optgroup>` with options: item cloned (`button` role `option`, id `blak-option-<value>-<rand>`, `[data-value]`, `item-text` innerHTML), group label cloned; disabled option → `disabled`, `aria-disabled`, `data-dropdown-disabled` classes | `:396-455` |
+| build | `itemsContainer` emptied; per `<option>` / `<optgroup>` with options: item cloned (`button` role `option`, id `blak-option-<value>-<rand>`, `[data-value]`, `item-text` innerHTML), group label cloned; disabled option → `disabled`, `aria-disabled`, `data-dropdown-disabled` classes | `:397-456` |
 | rebuild | `MutationObserver` on the select, `childList` + `subtree` | `:89-94` |
 | ARIA | button `aria-haspopup="listbox"`, `aria-controls` = panel id (generated when empty); panel `role="listbox"` | `:96-98` |
-| selection | per option: item + `item-check` show/hide, `aria-selected`, button `aria-activedescendant` | `:368-394` |
-| open | select not disabled; `aria-expanded="true"`; trap start (initial focus: search, else selected item) then `hidden = false`, panel then selected item `scrollIntoView({ block: 'nearest' })` | `:186-216` |
-| close | button click: `aria-expanded="false"`, trap stop, `hidden = true`; Escape / outside: trap's onStop → `hidden = true`, search emptied | `:167-175`, `:217-224` |
-| choose | `aria-disabled` item ignored; multiple: toggle the option, `change` (bubbling), classes, display, panel stays; single: select only it, `change`, classes, panel closes | `:231-261` |
-| search | lowercased `item-text` includes the trimmed query → visible; `empty` shown when 0 visible and a query; groups without visible item hidden | `:268-308` |
+| selection | per option: item + `item-check` show/hide, `aria-selected`, button `aria-activedescendant` | `:369-395` |
+| open | select not disabled; `aria-expanded="true"`; trap start (initial focus: search, else selected item) then `hidden = false`, panel then selected item `scrollIntoView({ block: 'nearest' })` | `:187-217` |
+| close | button click, Escape, a click outside: trap stop → its onStop: `aria-expanded="false"`, `hidden = true`, search emptied | `:167-176`, `:218-225` |
+| choose | `aria-disabled` item ignored; multiple: toggle the option, `change` (bubbling), classes, display, panel stays; single: select only it, `change`, classes, panel closes | `:232-262` |
+| search | lowercased `item-text` includes the trimmed query → visible; `empty` shown when 0 visible and a query; groups without visible item hidden | `:269-309` |
 | tag remove | `[data-dropdown=tag-remove]` in `[data-tag-value]`: deselect, `change`, classes, display; does not open the panel | `:143-165`, `:127` |
-| display | tags: one clone of `tag-template` per selected non empty option, placeholder hidden when some; no tags: 0 → the option of value `''`, 1 → its innerHTML, more → `count` template text with `{count}`, else the number | `:316-366` |
+| display | tags: one clone of `tag-template` per selected non empty option, placeholder hidden when some; no tags: 0 → the option of value `''`, 1 → its innerHTML, more → `count` template text with `{count}`, else the number | `:317-367` |
 | page change | `change` on the select → classes and display | `:139-141` |
 
-`aria-expanded` is set to `"false"` by a click on the button only; Escape and a click outside hide the panel without
-changing it.
+Every closing sets `aria-expanded="false"`: a `<blak-dialog>` that holds the dropdown reads `[aria-expanded="true"]` on
+Escape to close an open menu first (`src/abstracts/components/abstract-dialog.ts:113-123`).
 
 ## `blak-focus`
 

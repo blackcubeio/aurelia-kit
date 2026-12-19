@@ -61,4 +61,4 @@ au.enhance({ host: document.body, component: {} });
 - `test/global-setup.ts` starts `php -S` on a free port with `test/server-php/router.php` (the HTML of a dialog, the
   answers to its forms, the fragments and the answers of ajaxify), provides its origin (`inject('server')`), stops it
   after.
-- On 2026-12-19: 151 passed, 8 files.
+- On 2026-12-19: 152 passed, 8 files.
