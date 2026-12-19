@@ -1,0 +1,9 @@
+<template>
+    <dialog ref="dialogElement" class.bind="dialogClass" aria-label.bind="title || null">
+        <au-slot name="loader" if.bind="loading"><progress></progress></au-slot>
+        <template else>
+            <au-compose if.bind="contentView" template.bind="contentView"></au-compose>
+            <au-slot else></au-slot>
+        </template>
+    </dialog>
+</template>
