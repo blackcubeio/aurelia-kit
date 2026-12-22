@@ -6,7 +6,7 @@
 npm install @blackcube/aurelia-kit @blackcube/aurelia-api
 ```
 
-Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^1.0.0`.
+Peer dependencies: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^2.0.0`.
 
 The package is ESM only (`dist/index.es.js`, built by Vite in library mode); `aurelia`, `@aurelia/*` and
 `@blackcube/aurelia-api` are left out of the bundle, the application brings them.

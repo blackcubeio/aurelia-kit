@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
+### Changed
+
+- The peer dependency `@blackcube/aurelia-api` is `^2.0.0`.
+
 ### Added
 
 - `publishToastAndAjaxify(ea, response)` and `IToastAjaxify`: the toast of a server answer published on

@@ -15,7 +15,7 @@
 npm install @blackcube/aurelia-kit @blackcube/aurelia-api
 ```
 
-Peers: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^1.0.0`.
+Peers: `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^2.0.0`.
 
 ## Configuration
 
