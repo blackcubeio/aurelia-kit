@@ -35,7 +35,7 @@ Three parts:
 | [markup.md](markup.md) | The contract of the markup: places, templates, state classes, the `hidden` attribute |
 | [channels.md](channels.md) | The rule of the channels, every channel and its payload |
 | [overlay-dialog.md](overlay-dialog.md) | `blak-overlay`, `<blak-dialog>`, `blak-dialog-trigger`, the answer of the server |
-| [ajaxify.md](ajaxify.md) | `<blak-ajaxify>`, `blak-ajaxify-trigger` |
+| [ajaxify.md](ajaxify.md) | `<blak-ajaxify>`, `blak-ajaxify-trigger`, `publishToastAndAjaxify()` |
 | [toasts.md](toasts.md) | `blak-toaster`, `blak-toast`, `blak-toaster-trigger`, `IToast` |
 | [alerts-popovers.md](alerts-popovers.md) | `blak-alert`, `blak-popover`, `blak-popover-trigger` |
 | [navigation.md](navigation.md) | `blak-menu`, `blak-burger`, `blak-profile`, `blak-tabs`, `blak-badge`, `blak-pager` |

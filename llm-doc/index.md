@@ -11,13 +11,13 @@ class, no text of its own.
 | | |
 |---|---|
 | Package | `@blackcube/aurelia-kit` |
-| Entry | the package root only; ES module only (`dist/index.es.js`); 54 runtime exports (`src/index.ts:86-140`, `:207`), 24 type exports (`:143-168`) |
-| Configuration | `BlakConfiguration` / `.customize(cb)`: registers `ApiConfiguration` of `@blackcube/aurelia-api` (with `cb`), then the 21 components of `DefaultComponents` (`src/index.ts:169-207`) |
+| Entry | the package root only; ES module only (`dist/index.es.js`); 55 runtime exports (`src/index.ts:87-142`, `:210`), 25 type exports (`:145-171`) |
+| Configuration | `BlakConfiguration` / `.customize(cb)`: registers `ApiConfiguration` of `@blackcube/aurelia-api` (with `cb`), then the 21 components of `DefaultComponents` (`src/index.ts:172-210`) |
 | Attributes | `blak-overlay`, `blak-dialog-trigger`, `blak-ajaxify-trigger`, `blak-toaster`, `blak-toast`, `blak-toaster-trigger`, `blak-alert`, `blak-popover`, `blak-popover-trigger`, `blak-menu`, `blak-burger`, `blak-profile`, `blak-tabs`, `blak-badge`, `blak-pager`, `blak-password`, `blak-dropdown`, `blak-focus`, `blak-first-error` (`src/attributes/`) |
 | Elements | `<blak-dialog>` (`src/components/blak-dialog.ts`, `.html`), `<blak-ajaxify>` (`src/components/blak-ajaxify.ts`) |
 | Abstract | `AbstractDialog`, `AbstractToaster`, `AbstractDropdown<T>`, `AbstractPager` + `PagerEvent` (`src/abstracts/components/`); not registered |
 | Services | `ITransitionService` (singleton), `ITrapFocusService` (transient), `IStorageService` (singleton) (`src/services/`) |
-| Helper | `setState(element, name, 'show' \| 'hide', source?)` (`src/utils/state-classes.ts:8-13`) |
+| Helpers | `setState(element, name, 'show' \| 'hide', source?)` (`src/utils/state-classes.ts:8-13`); `publishToastAndAjaxify(ea, response)` + `IToastAjaxify` (`src/utils/response.ts:8-29`) |
 | Enums | `Channels`, the actions and statuses of each channel, `UiLevel`, `UiToastIcon`, `UiIcon`, `DialogResponseAction`, `AjaxifyTriggerMode` (`src/enums/event-aggregator.ts`) |
 | Not exported | `IAjaxifyResponse`, `IToastWithDefaults`, `buildToast`, `isTargeted`, `raisePopover`, `lowerPopover`, `TransitionCallback`, the classes behind the services |
 | Requires | peers `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^1.0.0` |
@@ -42,7 +42,7 @@ class, no text of its own.
 | `markup.md` | Places, templates, state classes, `hidden`, options. | before writing or reading the markup of a widget |
 | `channels.md` | Every channel, payload, action, status; who publishes what. | before publishing or subscribing |
 | `overlay-dialog.md` | `blak-overlay`, `<blak-dialog>`, `blak-dialog-trigger`, `IDialogResponse`. | before a dialog or a server answer to it |
-| `ajaxify.md` | `<blak-ajaxify>`, `blak-ajaxify-trigger`, `IAjaxifyResponse`. | before refreshing a zone or posting a row |
+| `ajaxify.md` | `<blak-ajaxify>`, `blak-ajaxify-trigger`, `IAjaxifyResponse`, `publishToastAndAjaxify()`. | before refreshing a zone or posting a row |
 | `toasts.md` | `blak-toaster`, `blak-toast`, `blak-toaster-trigger`, `IToast`, reload. | before a toast |
 | `alerts-popovers.md` | `blak-alert`, `blak-popover`, `blak-popover-trigger`. | |
 | `navigation.md` | `blak-menu`, `blak-burger`, `blak-profile`, `blak-tabs`, `blak-badge`, `blak-pager`. | |

@@ -4,6 +4,7 @@ import { IStorageService } from './services/storage-service';
 import { ITransitionService } from './services/transition-service';
 import { ITrapFocusService } from './services/trap-focus-service';
 import { setState, type StateName } from './utils/state-classes';
+import { publishToastAndAjaxify, type IToastAjaxify } from './utils/response';
 
 import {
     BlakAlertCustomAttribute,
@@ -136,7 +137,8 @@ export {
     IStorageService,
     ITransitionService,
     ITrapFocusService,
-    setState
+    setState,
+    publishToastAndAjaxify
 };
 
 /** The interfaces and the types: named apart, as a bundler transpiling file by file cannot tell them from the values. */
@@ -164,7 +166,8 @@ export type {
     IDropdownOption,
     IDropdownRow,
     IPagerDetail,
-    StateName
+    StateName,
+    IToastAjaxify
 };
 const DefaultComponents: IRegistry[] = [
     BlakAlertCustomAttribute as unknown as IRegistry,
