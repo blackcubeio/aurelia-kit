@@ -29,7 +29,7 @@ au.enhance({ host: document.body, component: {} });
 
 | Element | Note |
 |---|---|
-| `BlakConfiguration.register(container)` | `ApiConfiguration` (customized with the callback when given), then the 21 `DefaultComponents` (`src/index.ts:169-205`) |
+| `BlakConfiguration.register(container)` | `ApiConfiguration` (customized with the callback when given), then the 21 `DefaultComponents` (`src/index.ts:172-208`) |
 | `customize(cb)` | a new configuration object; the kit has no option of its own |
 | HTTP `baseUrl` | NONE in Enhance mode: `<blak-dialog>` posts, `<blak-ajaxify>` `run` and `blak-ajaxify-trigger` without url use `form.action`, absolute; a `baseUrl` is prefixed to it and the request fails. A limit, not a bug: no fix in the kit nor in `@blackcube/aurelia-api` |
 | CSRF | the `<meta name="csrf">` of `@blackcube/aurelia-api`; `blak-ajaxify-trigger` also copies the `_csrf` field of its form |

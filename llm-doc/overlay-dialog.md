@@ -41,12 +41,12 @@ Template: `<dialog ref="dialogElement" class.bind="dialogClass" aria-label.bind=
 
 | Step | Behaviour | Ref |
 |---|---|---|
-| `show(data)` | `url` non empty → `loadFromUrl(url)`; else `contentView = data.content ?? null`; then `super.show` | `src/components/blak-dialog.ts:44-51` |
-| `loadFromUrl` | `loading = true`; `api.url(url).get<IDialogResponse>()` → `applyResponse`; failure → `close()`, error toast; finally `loading = false` | `:102-117` |
-| submit | form found, `contentView !== null` (server HTML shown), not `data-dialog="native"` → `preventDefault`; `FormData(form)` + submitter name/value; method `_method` > `method` attribute > `POST`; `api.url(form.action).fromMultipart(fd).request(method)` → `applyResponse`; failure → error toast, dialog stays | `:65-100` |
-| `applyResponse` | non empty `content` → `contentView`; then actions | `:119-124` |
-| actions | `close` / `refreshAndClose` → `close()`; `toast` → `Toaster` add; then `ajaxify` → `Ajaxify` publish, ELSE `redirect` → `location.href`, ELSE `refresh` or `refreshAndClose` → `location.reload()` | `:126-145` |
-| `clear()` | `contentView = null`, `loading = false` | `:53-56` |
+| `show(data)` | `url` non empty → `loadFromUrl(url)`; else `contentView = data.content ?? null`; then `super.show` | `src/components/blak-dialog.ts:45-52` |
+| `loadFromUrl` | `loading = true`; `api.url(url).get<IDialogResponse>()` → `applyResponse`; failure → `close()`, error toast; finally `loading = false` | `:103-118` |
+| submit | form found, `contentView !== null` (server HTML shown), not `data-dialog="native"` → `preventDefault`; `FormData(form)` + submitter name/value; method `_method` > `method` attribute > `POST`; `api.url(form.action).fromMultipart(fd).request(method)` → `applyResponse`; failure → error toast, dialog stays | `:66-101` |
+| `applyResponse` | non empty `content` → `contentView`; then actions | `:120-125` |
+| actions | `close` / `refreshAndClose` → `close()`; `toast` → `Toaster` add and then `ajaxify` → `Ajaxify` publish (`publishToastAndAjaxify()`); without `ajaxify`: `redirect` → `location.href`, ELSE `refresh` or `refreshAndClose` → `location.reload()` | `:127-141` |
+| `clear()` | `contentView = null`, `loading = false` | `:54-57` |
 
 ```typescript
 interface IDialogResponse { icon?: string | null; content?: string; action?: DialogResponseAction; toast?: IToast; ajaxify?: IAjaxify; redirect?: string; refresh?: boolean; }

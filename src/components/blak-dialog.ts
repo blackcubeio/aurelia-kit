@@ -4,6 +4,7 @@ import { IDialog, IToast, IToaster } from '../interfaces/event-aggregator';
 import { IDialogResponse } from '../interfaces/dialog';
 import { IApiService } from '@blackcube/aurelia-api';
 import { AbstractDialog } from '../abstracts/components';
+import { publishToastAndAjaxify } from '../utils/response';
 
 /**
  * Dialog (modal, drawer…) rendered by the PHP Modal and Drawer widgets: the fundamentals of AbstractDialog, and the
@@ -129,18 +130,13 @@ export class BlakDialog extends AbstractDialog {
             this.close();
         }
 
-        if (response.toast !== undefined && response.toast !== null) {
-            this.ea.publish(Channels.Toaster, <IToaster>{
-                action: ToasterAction.Add,
-                toast: response.toast
-            });
-        }
-        if (response.ajaxify !== undefined && response.ajaxify !== null) {
-            this.ea.publish(Channels.Ajaxify, response.ajaxify);
-        } else if (response.redirect !== undefined && response.redirect !== null && response.redirect !== '') {
-            this.p.window.location.href = response.redirect;
-        } else if (refresh === true) {
-            this.p.window.location.reload();
+        publishToastAndAjaxify(this.ea, response);
+        if (response.ajaxify === undefined || response.ajaxify === null) {
+            if (response.redirect !== undefined && response.redirect !== null && response.redirect !== '') {
+                this.p.window.location.href = response.redirect;
+            } else if (refresh === true) {
+                this.p.window.location.reload();
+            }
         }
     }
 

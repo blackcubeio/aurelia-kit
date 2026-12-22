@@ -83,3 +83,22 @@ The element sends nothing itself: it enables its disabled fields, copies into it
 ```html
 <div blak-ajaxify-trigger="mode: publishOnly; id: row; target: contents-list; method: PATCH">…</div>
 ```
+
+## The answer of the server in an application attribute
+
+An attribute of the application that calls the server itself (a drag and drop, an upload) applies the toast and the
+ajaxify of the answer as `blak-ajaxify-trigger` and `<blak-dialog>` do:
+
+```typescript
+import { publishToastAndAjaxify, type IToastAjaxify } from '@blackcube/aurelia-kit';
+
+this.apiService
+    .url(this.url)
+    .request<IToastAjaxify>('POST')
+    .then((response) => {
+        publishToastAndAjaxify(this.ea, response.body);
+    });
+```
+
+The toast is published on `Channels.Toaster` (`ToasterAction.Add`), then the ajaxify on `Channels.Ajaxify`; what the
+answer does not carry, or carries as `null`, is not published.

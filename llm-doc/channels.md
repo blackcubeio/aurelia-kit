@@ -31,7 +31,7 @@ Status payloads: `{ status, id? }`; the id is the component's (the toast's for `
 | Component | Subscribes | Publishes | Ref |
 |---|---|---|---|
 | `blak-overlay` | `Overlay` | `OverlayStatus` (its click: `close()`, nothing on `Overlay`) | `src/attributes/overlay.ts:32`, `:95-99` |
-| `AbstractDialog` / `<blak-dialog>` | `Dialog` | `DialogStatus`; `Overlay` open/close (no id); `Toaster` add (answer toast, errors); `Ajaxify` (answer) | `src/abstracts/components/abstract-dialog.ts:34`, `:55-86`; `src/components/blak-dialog.ts:126-157` |
+| `AbstractDialog` / `<blak-dialog>` | `Dialog` | `DialogStatus`; `Overlay` open/close (no id); `Toaster` add (answer toast, errors); `Ajaxify` (answer) | `src/abstracts/components/abstract-dialog.ts:34`, `:55-86`; `src/components/blak-dialog.ts:127-153` |
 | `blak-dialog-trigger` | — | `Dialog` `{ toggle, id, url }` | `src/attributes/dialog-trigger.ts:44-53` |
 | `blak-menu` | `Menu`, `OverlayStatus` (`closing` → close without closing the overlay again) | `MenuStatus`; `Overlay` open/close | `src/attributes/menu.ts:53-54`, `:248-255` |
 | `blak-burger` | — | `Menu` `{ open }` (no id) | `src/attributes/burger.ts:33-37` |
@@ -43,7 +43,7 @@ Status payloads: `{ status, id? }`; the id is the component's (the toast's for `
 | `blak-toaster-trigger` | — | `Toaster` add on click | `src/attributes/toaster-trigger.ts:43-58` |
 | `blak-badge` | `Badge` (`remove`) | `BadgeStatus` `removed` | `src/attributes/badge.ts:45-62` |
 | `<blak-ajaxify>` | `Ajaxify` | — | `src/components/blak-ajaxify.ts:49-61` |
-| `blak-ajaxify-trigger` | — | `Ajaxify` (publishOnly; answer `ajaxify`), `Toaster` (answer `toast`, error) | `src/attributes/ajaxify-trigger.ts:104-109`, `:138-162` |
+| `blak-ajaxify-trigger` | — | `Ajaxify` (publishOnly; answer `ajaxify`), `Toaster` (answer `toast`, error) | `src/attributes/ajaxify-trigger.ts:105-110`, `:139-154`; `src/utils/response.ts:18-29` |
 | `blak-first-error` | `Form` | — | `src/attributes/first-error.ts:37-48` |
 | bridges (`aurelia-bridge-resumablejs`) | `Upload` | — | |
 
