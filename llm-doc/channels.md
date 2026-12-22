@@ -31,7 +31,7 @@ Status payloads: `{ status, id? }`; the id is the component's (the toast's for `
 | Component | Subscribes | Publishes | Ref |
 |---|---|---|---|
 | `blak-overlay` | `Overlay` | `OverlayStatus` (its click: `close()`, nothing on `Overlay`) | `src/attributes/overlay.ts:32`, `:95-99` |
-| `AbstractDialog` / `<blak-dialog>` | `Dialog` | `DialogStatus`; `Overlay` open/close (no id); `Toaster` add (answer toast, errors); `Ajaxify` (answer) | `src/abstracts/components/abstract-dialog.ts:34`, `:55-86`; `src/components/blak-dialog.ts:127-153` |
+| `AbstractDialog` / `<blak-dialog>` | `Dialog` | `DialogStatus`; `Overlay` open/close (no id); `Toaster` add (answer toast, errors); `Ajaxify` (answer) | `src/abstracts/components/abstract-dialog.ts:34`, `:55-86`; `src/components/blak-dialog.ts:125-151` |
 | `blak-dialog-trigger` | — | `Dialog` `{ toggle, id, url }` | `src/attributes/dialog-trigger.ts:44-53` |
 | `blak-menu` | `Menu`, `OverlayStatus` (`closing` → close without closing the overlay again) | `MenuStatus`; `Overlay` open/close | `src/attributes/menu.ts:53-54`, `:248-255` |
 | `blak-burger` | — | `Menu` `{ open }` (no id) | `src/attributes/burger.ts:33-37` |

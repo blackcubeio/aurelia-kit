@@ -42,10 +42,10 @@ Template: `<dialog ref="dialogElement" class.bind="dialogClass" aria-label.bind=
 | Step | Behaviour | Ref |
 |---|---|---|
 | `show(data)` | `url` non empty → `loadFromUrl(url)`; else `contentView = data.content ?? null`; then `super.show` | `src/components/blak-dialog.ts:45-52` |
-| `loadFromUrl` | `loading = true`; `api.url(url).get<IDialogResponse>()` → `applyResponse`; failure → `close()`, error toast; finally `loading = false` | `:103-118` |
-| submit | form found, `contentView !== null` (server HTML shown), not `data-dialog="native"` → `preventDefault`; `FormData(form)` + submitter name/value; method `_method` > `method` attribute > `POST`; `api.url(form.action).fromMultipart(fd).request(method)` → `applyResponse`; failure → error toast, dialog stays | `:66-101` |
-| `applyResponse` | non empty `content` → `contentView`; then actions | `:120-125` |
-| actions | `close` / `refreshAndClose` → `close()`; `toast` → `Toaster` add and then `ajaxify` → `Ajaxify` publish (`publishToastAndAjaxify()`); without `ajaxify`: `redirect` → `location.href`, ELSE `refresh` or `refreshAndClose` → `location.reload()` | `:127-141` |
+| `loadFromUrl` | `loading = true`; `api.url(url).get<IDialogResponse>()` → `applyResponse`; failure → `close()`, error toast; finally `loading = false` | `:101-116` |
+| submit | form found, `contentView !== null` (server HTML shown), not `data-dialog="native"` → `preventDefault`; `FormData(form)` + submitter name/value; method `_method` > `method` attribute > `POST`; `api.url(form.action).fromMultipart(fd).request(method)` → `applyResponse`; failure → error toast, dialog stays | `:64-99` |
+| `applyResponse` | non empty `content` → `contentView`; then actions | `:118-123` |
+| actions | `close` / `refreshAndClose` → `close()`; `toast` → `Toaster` add and then `ajaxify` → `Ajaxify` publish (`publishToastAndAjaxify()`); without `ajaxify`: `redirect` → `location.href`, ELSE `refresh` or `refreshAndClose` → `location.reload()` | `:125-139` |
 | `clear()` | `contentView = null`, `loading = false` | `:54-57` |
 
 ```typescript

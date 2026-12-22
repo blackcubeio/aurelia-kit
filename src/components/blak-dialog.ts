@@ -58,10 +58,8 @@ export class BlakDialog extends AbstractDialog {
 
     /**
      * A form of the server HTML is posted by the element, unless it is marked data-dialog="native" (download, plain
-     * post). A form of the default slot belongs to the page that projects it.
-     */
-    /**
-     * The method is the _method field, else the method attribute of the form, else POST.
+     * post). A form of the default slot belongs to the page that projects it. The method is the _method field, else
+     * the method attribute of the form, else POST.
      */
     private onFormSubmit = (event: SubmitEvent): Promise<void> => {
         const form = (event.target as HTMLElement).closest('form');

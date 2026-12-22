@@ -11,8 +11,8 @@ Bindable `id` (default). Reads at `attaching`: `[data-menu=close]`, `[data-menu^
 | open | once; `opener = activeElement`; run → before: `Overlay` open (unless from the overlay), `Opening`, `setState(menu, show)`, `setState(body, menu-page, show, source: menu)`, `aria-hidden="false"`, `trapFocus.start(opener, menu, body, –, onStop, closeButton)`; after: `Opened` | `src/attributes/menu.ts:86-106` |
 | close | `trapFocus.stop()` → its `onStop` hides; a trap not started (closed in the frame it opened) → its rejection hides | `:112-121` |
 | hide | run → before: `Closing`, `Overlay` close (unless from the overlay), `setState(hide)`, `menu-page` hide, `aria-hidden="true"`; after: `Closed` | `:123-139` |
-| close triggers | `[data-menu=close]`, Escape (trap), a click on an `<a>` of the open menu (the link is followed), `Menu` close/toggle, `OverlayStatus.closing` | `:147-162`, `:248-255` |
-| outside of the trap | `<body>`: the click that opened it is outside the menu; the overlay covers the rest | `:80-85` |
+| close triggers | `[data-menu=close]`, Escape (trap), a click on an `<a>` of the open menu (the link is followed), `Menu` close/toggle, `OverlayStatus.closing` | `:147-162`, `:229-255` |
+| outside of the trap | `<body>`: the click that opened it is outside the menu; the overlay covers the rest | `:80-85`, `:100` |
 | sublists | `toggle-button-ID` ↔ `toggle-list-ID` (`hidden`), `svg[data-menu=icon]` show/hide, `aria-expanded`; accordion; `IStorageService` key `toggle-list-ID` (boolean), restored at `attaching`; a button added later linked on its first click | `:184-228` |
 
 ## `blak-burger`
