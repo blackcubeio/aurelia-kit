@@ -1,6 +1,6 @@
 {
     "name": "@blackcube/aurelia-kit",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Blackcube Aurelia 2 kit: custom attributes and services driven by the Bleet PHP widgets",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
@@ -29,7 +29,7 @@
     ],
     "devDependencies": {
         "@aurelia/vite-plugin": "^2.0.0-rc.2",
-        "@blackcube/aurelia-api": "^1.0.0",
+        "@blackcube/aurelia-api": "^2.0.0",
         "@types/node": "^26.6.5",
         "@vitest/browser-playwright": "^5.1.2",
         "playwright": "1.64.0",
@@ -40,7 +40,7 @@
         "vitest": "^5.1.2"
     },
     "peerDependencies": {
-        "@blackcube/aurelia-api": "^1.0.0",
+        "@blackcube/aurelia-api": "^2.0.0",
         "aurelia": "^2.0.0-rc.2"
     },
     "scripts": {

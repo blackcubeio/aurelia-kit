@@ -20,7 +20,7 @@ class, no text of its own.
 | Helpers | `setState(element, name, 'show' \| 'hide', source?)` (`src/utils/state-classes.ts:8-13`); `publishToastAndAjaxify(ea, response)` + `IToastAjaxify` (`src/utils/response.ts:8-29`) |
 | Enums | `Channels`, the actions and statuses of each channel, `UiLevel`, `UiToastIcon`, `UiIcon`, `DialogResponseAction`, `AjaxifyTriggerMode` (`src/enums/event-aggregator.ts`) |
 | Not exported | `IAjaxifyResponse`, `IToastWithDefaults`, `buildToast`, `isTargeted`, `raisePopover`, `lowerPopover`, `TransitionCallback`, the classes behind the services |
-| Requires | peers `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^1.0.0` |
+| Requires | peers `aurelia` `^2.0.0-rc.2`, `@blackcube/aurelia-api` `^2.0.0` |
 | Server side | `blackcube/bleet` (Packagist): the widgets that render the markup |
 | License | BSD-3-Clause |
 
