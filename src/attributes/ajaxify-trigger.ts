@@ -2,6 +2,7 @@ import {bindable, customAttribute, IEventAggregator, ILogger, INode, IPlatform, 
 import {AjaxifyAction, AjaxifyTriggerMode, Channels, ToasterAction, UiLevel} from '../enums/event-aggregator';
 import {IAjaxify, IAjaxifyResponse, IToast, IToaster} from '../interfaces/event-aggregator';
 import {IApiService} from '@blackcube/aurelia-api';
+import {publishToastAndAjaxify} from '../utils/response';
 
 /**
  * Generic AJAX trigger attribute for elements.
@@ -135,16 +136,7 @@ export class BlakAjaxifyTriggerCustomAttribute {
                         this.updateElement(answer.element);
                     }
 
-                    if (answer.toast !== undefined && answer.toast !== null) {
-                        this.ea.publish(Channels.Toaster, <IToaster>{
-                            action: ToasterAction.Add,
-                            toast: answer.toast
-                        });
-                    }
-
-                    if (answer.ajaxify !== undefined && answer.ajaxify !== null) {
-                        this.ea.publish(Channels.Ajaxify, answer.ajaxify);
-                    }
+                    publishToastAndAjaxify(this.ea, answer);
                 })
                 .catch((error: unknown) => {
                     this.logger.error('AJAX request failed', error);
